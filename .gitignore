@@ -1,0 +1,33 @@
+﻿# Build & IDE outputs
+bin/
+obj/
+publish/
+artifacts/
+TestResults/
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# Packages & local logs / temp artifacts
+*.nupkg
+*.snupkg
+*.log
+*.tmp
+*.zip
+
+# Local secrets & signing keys
+.env
+.env.*
+*.pfx
+*.snk
+*.key
+appsettings.*.local.json
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store

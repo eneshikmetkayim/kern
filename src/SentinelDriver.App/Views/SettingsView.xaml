@@ -1,0 +1,428 @@
+<UserControl x:Class="SentinelDriver.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:loc="clr-namespace:SentinelDriver.App.Converters">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,12,24">
+        <StackPanel MaxWidth="1000" HorizontalAlignment="Left">
+            <!-- 1. Language & Region -->
+            <TextBlock Text="{loc:Loc Settings.SectionLang}" Style="{StaticResource Win11SectionHeaderStyle}" Margin="0,0,0,8" />
+
+            <ui:CardControl Icon="{ui:SymbolIcon LocalLanguage20}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Settings.LanguageTitle}" FontSize="14" FontWeight="Medium" />
+                        <TextBlock Text="{loc:Loc Settings.LanguageDesc}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ComboBox x:Name="ComboLanguage"
+                          AutomationProperties.AutomationId="Combo_Language"
+                          AutomationProperties.Name="{loc:Loc Settings.LanguageTitle}"
+                          Width="220"
+                          ItemsSource="{Binding LanguageChoices}"
+                          SelectedValuePath="Key"
+                          DisplayMemberPath="Label"
+                          SelectedValue="{Binding SelectedLanguageCode, Mode=TwoWay}" />
+            </ui:CardControl>
+
+            <!-- 2. Appearance -->
+            <TextBlock Text="{loc:Loc Settings.SectionAppearance}" Style="{StaticResource Win11SectionHeaderStyle}" />
+
+            <ui:CardControl Icon="{ui:SymbolIcon DarkTheme20}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Settings.ThemeTitle}" FontSize="14" FontWeight="Medium" />
+                        <TextBlock Text="{loc:Loc Settings.ThemeDesc}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ComboBox x:Name="ComboTheme"
+                          AutomationProperties.AutomationId="Combo_Theme"
+                          AutomationProperties.Name="{loc:Loc Settings.ThemeTitle}"
+                          Width="220"
+                          ItemsSource="{Binding ThemeChoices}"
+                          SelectedValuePath="Key"
+                          DisplayMemberPath="Label"
+                          SelectedValue="{Binding ThemeMode, Mode=TwoWay}" />
+            </ui:CardControl>
+
+            <ui:CardControl Icon="{ui:SymbolIcon Color20}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Settings.BackdropTitle}" FontSize="14" FontWeight="Medium" />
+                        <TextBlock Text="{loc:Loc Settings.BackdropDesc}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ComboBox x:Name="ComboBackdrop"
+                          AutomationProperties.AutomationId="Combo_Backdrop"
+                          AutomationProperties.Name="{loc:Loc Settings.BackdropTitle}"
+                          Width="220"
+                          ItemsSource="{Binding BackdropModeOptions}"
+                          SelectedItem="{Binding BackdropMode, Mode=TwoWay}" />
+            </ui:CardControl>
+
+            <ui:CardControl Icon="{ui:SymbolIcon PlayCircle20}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Settings.AnimTitle}" FontSize="14" FontWeight="Medium" />
+                        <TextBlock Text="{loc:Loc Settings.AnimDesc}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ComboBox AutomationProperties.Name="{loc:Loc Settings.AnimTitle}"
+                          Width="220"
+                          ItemsSource="{Binding AnimationChoices}"
+                          SelectedValuePath="Key"
+                          DisplayMemberPath="Label"
+                          SelectedValue="{Binding AnimationMode, Mode=TwoWay}" />
+            </ui:CardControl>
+
+            <ui:CardControl Icon="{ui:SymbolIcon Desktop20}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Settings.FpsTitle}" FontSize="14" FontWeight="Medium" />
+                        <TextBlock Text="{Binding AdaptiveRefreshSummary}" FontSize="12" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,2,0,0" />
+                        <TextBlock Text="{loc:Loc Settings.FpsDesc}" FontSize="11.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ComboBox x:Name="ComboFrameRateMode"
+                          AutomationProperties.AutomationId="Combo_FrameRateMode"
+                          AutomationProperties.Name="{loc:Loc Settings.FpsTitle}"
+                          Width="220"
+                          ItemsSource="{Binding FrameRateModeChoices}"
+                          SelectedValuePath="Key"
+                          DisplayMemberPath="Label"
+                          SelectedValue="{Binding FrameRateMode, Mode=TwoWay}" />
+            </ui:CardControl>
+
+            <ui:CardControl Icon="{ui:SymbolIcon Navigation20}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Settings.SidebarTitle}" FontSize="14" FontWeight="Medium" />
+                        <TextBlock Text="{loc:Loc Settings.SidebarDesc}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch AutomationProperties.Name="{loc:Loc Settings.SidebarTitle}" IsChecked="{Binding IsSidebarCollapsed}" />
+            </ui:CardControl>
+
+            <!-- 3. Scan Engine & Official Sources -->
+            <TextBlock Text="{loc:Loc Settings.SectionScan}" Style="{StaticResource Win11SectionHeaderStyle}" />
+
+            <ui:CardControl Icon="{ui:SymbolIcon DualScreen20}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Settings.NodesTitle}" FontSize="14" FontWeight="Medium" />
+                        <TextBlock Text="{loc:Loc Settings.NodesDesc}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ComboBox x:Name="ComboScanNodes"
+                          AutomationProperties.AutomationId="Combo_ScanNodes"
+                          AutomationProperties.Name="{loc:Loc Settings.NodesTitle}"
+                          Width="220"
+                          ItemsSource="{Binding ScanNodeChoices}"
+                          SelectedValuePath="Key"
+                          DisplayMemberPath="Label"
+                          SelectedValue="{Binding ScanNodeSetting, Mode=TwoWay}" />
+            </ui:CardControl>
+
+            <ui:CardControl Icon="{ui:SymbolIcon Games20}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Settings.NvidiaBranchTitle}" FontSize="14" FontWeight="Medium" />
+                        <TextBlock Text="{loc:Loc Settings.NvidiaBranchDesc}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ComboBox AutomationProperties.Name="{loc:Loc Settings.NvidiaBranchTitle}"
+                          Width="220"
+                          ItemsSource="{Binding NvidiaBranchChoices}"
+                          SelectedValuePath="Key"
+                          DisplayMemberPath="Label"
+                          SelectedValue="{Binding NvidiaBranch, Mode=TwoWay}" />
+            </ui:CardControl>
+
+            <ui:CardControl Icon="{ui:SymbolIcon ArrowDownload20}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Settings.MaxDownloadsTitle}" FontSize="14" FontWeight="Medium" />
+                        <TextBlock Text="{loc:Loc Settings.MaxDownloadsDesc}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ComboBox AutomationProperties.AutomationId="Combo_MaxDownloads"
+                          AutomationProperties.Name="{loc:Loc Settings.MaxDownloadsTitle}"
+                          Width="220"
+                          ItemsSource="{Binding MaxConcurrentDownloadOptions}"
+                          SelectedItem="{Binding MaxConcurrentDownloads, Mode=TwoWay}" />
+            </ui:CardControl>
+
+            <ui:CardControl Icon="{ui:SymbolIcon ShieldCheckmark20}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Settings.AutoBackupTitle}" FontSize="14" FontWeight="Medium" />
+                        <TextBlock Text="{loc:Loc Settings.AutoBackupDesc}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch AutomationProperties.Name="{loc:Loc Settings.AutoBackupTitle}" IsChecked="{Binding AutoBackupBeforeInstall}" />
+            </ui:CardControl>
+
+            <ui:CardControl Icon="{ui:SymbolIcon Broom20}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Settings.AutoCleanOldTitle}" FontSize="14" FontWeight="Medium" />
+                        <TextBlock Text="{loc:Loc Settings.AutoCleanOldDesc}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch AutomationProperties.Name="{loc:Loc Settings.AutoCleanOldTitle}" IsChecked="{Binding AutoCleanSupersededAfterUpdate}" />
+            </ui:CardControl>
+
+            <ui:CardExpander Icon="{ui:SymbolIcon CloudSync20}" IsExpanded="True" Margin="0,0,0,4">
+                <ui:CardExpander.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Settings.SourcesTitle}" FontSize="14" FontWeight="Medium" />
+                        <TextBlock Text="{loc:Loc Settings.SourcesDesc}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </ui:CardExpander.Header>
+                <WrapPanel Margin="4,4,4,4">
+                    <CheckBox Content="{loc:Loc Updates.SourceNvidia}" IsChecked="{Binding EnableNvidiaSource}" Margin="0,0,20,6" />
+                    <CheckBox Content="{loc:Loc Updates.SourceAmd}" IsChecked="{Binding EnableAmdSource}" Margin="0,0,20,6" />
+                    <CheckBox Content="{loc:Loc Updates.SourceIntel}" IsChecked="{Binding EnableIntelSource}" Margin="0,0,20,6" />
+                    <CheckBox Content="{loc:Loc Updates.SourceCatalog}" IsChecked="{Binding EnableCatalogSource}" Margin="0,0,20,6" />
+                    <CheckBox Content="{loc:Loc Updates.SourceOem}" IsChecked="{Binding EnableOemSource}" Margin="0,0,20,6" />
+                </WrapPanel>
+            </ui:CardExpander>
+
+            <!-- 4. Resources & Background -->
+            <TextBlock Text="{loc:Loc Settings.SectionResources}" Style="{StaticResource Win11SectionHeaderStyle}" />
+
+            <ui:CardControl Icon="{ui:SymbolIcon Power20}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Settings.TrayTitle}" FontSize="14" FontWeight="Medium" />
+                        <TextBlock Text="{loc:Loc Settings.TrayDesc}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch AutomationProperties.Name="{loc:Loc Settings.TrayTitle}" IsChecked="{Binding MinimizeToTray}" />
+            </ui:CardControl>
+
+            <ui:CardControl Icon="{ui:SymbolIcon Memory16}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Settings.TrimTitle}" FontSize="14" FontWeight="Medium" />
+                        <TextBlock Text="{loc:Loc Settings.TrimDesc}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch AutomationProperties.Name="{loc:Loc Settings.TrimTitle}" IsChecked="{Binding EnableIdleWorkingSetTrim}" />
+            </ui:CardControl>
+
+            <ui:CardControl Icon="{ui:SymbolIcon FolderOpen20}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Settings.BackupPathTitle}" FontSize="14" FontWeight="Medium" />
+                        <TextBlock Text="{loc:Loc Settings.BackupPathDesc}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <ui:TextBox Width="240"
+                                FlowDirection="LeftToRight"
+                                AutomationProperties.Name="{loc:Loc Settings.BackupPathTitle}"
+                                Text="{Binding CustomBackupRootDir, UpdateSourceTrigger=PropertyChanged}"
+                                PlaceholderText="%LOCALAPPDATA%\SentinelDriver\Backups"
+                                Margin="0,0,8,0" />
+                    <ui:Button Content="{loc:Loc Settings.Browse}" Command="{Binding BrowseBackupRootFolderCommand}" Margin="0,0,6,0" />
+                    <ui:Button Content="{loc:Loc Settings.ResetDefault}" Command="{Binding ResetBackupRootFolderCommand}" />
+                </StackPanel>
+            </ui:CardControl>
+
+            <ui:CardControl Icon="{ui:SymbolIcon Archive20}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Settings.BackupLocTitle}" FontSize="14" FontWeight="Medium" />
+                        <TextBlock Text="{loc:Loc Settings.BackupLocDesc}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <StackPanel Orientation="Horizontal">
+                    <ui:Button Content="{loc:Loc Schedule.OpenFolder}" Command="{Binding OpenDriverBackupRootCommand}" Margin="0,0,8,0" />
+                    <ui:Button Content="{loc:Loc Nav.Backup}" Command="{Binding NavigateToCommand}" CommandParameter="Backup" />
+                </StackPanel>
+            </ui:CardControl>
+
+            <!-- 4b. Alerts & Notifications -->
+            <TextBlock x:Name="SectionNotificationsHeader"
+                       AutomationProperties.AutomationId="Section_Notifications"
+                       Text="{loc:Loc Notif.SectionTitle}"
+                       Style="{StaticResource Win11SectionHeaderStyle}" />
+
+            <ui:CardControl Icon="{ui:SymbolIcon Alert20}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Notif.MasterTitle}" FontSize="14" FontWeight="Medium" />
+                        <TextBlock Text="{loc:Loc Notif.MasterDesc}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch AutomationProperties.AutomationId="Toggle_NotificationsMaster"
+                                 AutomationProperties.Name="{loc:Loc Notif.MasterTitle}"
+                                 IsChecked="{Binding NotificationsEnabled}" />
+            </ui:CardControl>
+
+            <ui:CardControl Icon="{ui:SymbolIcon Filter20}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Notif.SeverityTitle}" FontSize="14" FontWeight="Medium" />
+                        <TextBlock Text="{loc:Loc Notif.SeverityDesc}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ComboBox AutomationProperties.AutomationId="Combo_AlertSeverity"
+                          AutomationProperties.Name="{loc:Loc Notif.SeverityTitle}"
+                          Width="220"
+                          ItemsSource="{Binding AlertSeverityChoices}"
+                          SelectedValuePath="Key"
+                          DisplayMemberPath="Label"
+                          SelectedValue="{Binding InAppAlertSeverityKey, Mode=TwoWay}" />
+            </ui:CardControl>
+
+            <ui:CardControl Icon="{ui:SymbolIcon Speaker220}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Notif.SoundTitle}" FontSize="14" FontWeight="Medium" />
+                        <TextBlock Text="{loc:Loc Notif.SoundDesc}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ComboBox AutomationProperties.AutomationId="Combo_NotificationSound"
+                          AutomationProperties.Name="{loc:Loc Notif.SoundTitle}"
+                          Width="220"
+                          ItemsSource="{Binding NotificationSoundChoices}"
+                          SelectedValuePath="Key"
+                          DisplayMemberPath="Label"
+                          SelectedValue="{Binding NotificationSoundModeKey, Mode=TwoWay}" />
+            </ui:CardControl>
+
+            <ui:CardControl Icon="{ui:SymbolIcon Games20}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Notif.FullscreenTitle}" FontSize="14" FontWeight="Medium" />
+                        <TextBlock Text="{loc:Loc Notif.FullscreenDesc}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch AutomationProperties.AutomationId="Toggle_FullscreenMute"
+                                 AutomationProperties.Name="{loc:Loc Notif.FullscreenTitle}"
+                                 IsChecked="{Binding SuppressInFullscreenOrGames}" />
+            </ui:CardControl>
+
+            <ui:CardControl Icon="{ui:SymbolIcon WeatherMoon20}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Notif.QuietHoursTitle}" FontSize="14" FontWeight="Medium" />
+                        <TextBlock Text="{loc:Loc Notif.QuietHoursDesc}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <ComboBox AutomationProperties.AutomationId="Combo_QuietStart"
+                              AutomationProperties.Name="{loc:Loc Notif.QuietHoursStartLabel}"
+                              Width="90" ItemsSource="{Binding QuietHoursTimeOptions}" SelectedItem="{Binding QuietHoursStart, Mode=TwoWay}" IsEnabled="{Binding QuietHoursEnabled}" Margin="0,0,6,0" />
+                    <TextBlock Text="–" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <ComboBox AutomationProperties.AutomationId="Combo_QuietEnd"
+                              AutomationProperties.Name="{loc:Loc Notif.QuietHoursEndLabel}"
+                              Width="90" ItemsSource="{Binding QuietHoursTimeOptions}" SelectedItem="{Binding QuietHoursEnd, Mode=TwoWay}" IsEnabled="{Binding QuietHoursEnabled}" Margin="0,0,12,0" />
+                    <ui:ToggleSwitch AutomationProperties.AutomationId="Toggle_QuietHours"
+                                     AutomationProperties.Name="{loc:Loc Notif.QuietHoursTitle}"
+                                     IsChecked="{Binding QuietHoursEnabled}" />
+                </StackPanel>
+            </ui:CardControl>
+
+            <ui:CardExpander Icon="{ui:SymbolIcon CheckmarkSquare20}" IsExpanded="True" Margin="0,0,0,4">
+                <ui:CardExpander.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Notif.CategoriesTitle}" FontSize="14" FontWeight="Medium" />
+                        <TextBlock Text="{loc:Loc Notif.CategoriesDesc}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </ui:CardExpander.Header>
+                <WrapPanel Margin="4,4,4,4">
+                    <CheckBox Content="{loc:Loc Notif.CatUpdates}" IsChecked="{Binding NotifyDriverUpdates}" Margin="0,0,20,8" />
+                    <CheckBox Content="{loc:Loc Notif.CatInstall}" IsChecked="{Binding NotifyInstallAndRollback}" Margin="0,0,20,8" />
+                    <CheckBox Content="{loc:Loc Notif.CatHealth}" IsChecked="{Binding NotifyStorageAndBatteryHealth}" Margin="0,0,20,8" />
+                    <CheckBox Content="{loc:Loc Notif.CatMemory}" IsChecked="{Binding NotifyMemoryPressure}" Margin="0,0,20,8" />
+                    <CheckBox Content="{loc:Loc Notif.CatCleanup}" IsChecked="{Binding NotifyDriverStoreCleanup}" Margin="0,0,20,8" />
+                    <CheckBox Content="{loc:Loc Notif.CatArch}" IsChecked="{Binding NotifyArchitectureAndBcd}" Margin="0,0,20,8" />
+                </WrapPanel>
+            </ui:CardExpander>
+
+            <ui:CardExpander x:Name="CardThresholds"
+                             AutomationProperties.AutomationId="Card_NotifThresholds"
+                             Icon="{ui:SymbolIcon Options20}"
+                             IsExpanded="True"
+                             Margin="0,0,0,4">
+                <ui:CardExpander.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Notif.ThresholdsTitle}" FontSize="14" FontWeight="Medium" />
+                        <TextBlock Text="{loc:Loc Notif.ThresholdsDesc}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </ui:CardExpander.Header>
+                <Grid Margin="4,6,4,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="150" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Loc Notif.ThreshTemp}" VerticalAlignment="Center" Margin="0,0,12,8" />
+                    <ComboBox Grid.Row="0" Grid.Column="1" AutomationProperties.AutomationId="Combo_ThreshTemp" AutomationProperties.Name="{loc:Loc Notif.ThreshTemp}" ItemsSource="{Binding SmartTempThresholdOptions}" SelectedItem="{Binding SmartTempWarningCelsius, Mode=TwoWay}" Margin="0,0,0,8" />
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="{loc:Loc Notif.ThreshWear}" VerticalAlignment="Center" Margin="0,0,12,8" />
+                    <ComboBox Grid.Row="1" Grid.Column="1" AutomationProperties.AutomationId="Combo_ThreshWear" AutomationProperties.Name="{loc:Loc Notif.ThreshWear}" ItemsSource="{Binding SmartWearThresholdOptions}" SelectedItem="{Binding SmartWearWarningPercent, Mode=TwoWay}" Margin="0,0,0,8" />
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="{loc:Loc Notif.ThreshRam}" VerticalAlignment="Center" Margin="0,0,12,8" />
+                    <ComboBox Grid.Row="2" Grid.Column="1" AutomationProperties.AutomationId="Combo_ThreshRam" AutomationProperties.Name="{loc:Loc Notif.ThreshRam}" ItemsSource="{Binding LowRamThresholdOptions}" SelectedItem="{Binding LowFreeRamWarningMb, Mode=TwoWay}" Margin="0,0,0,8" />
+
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="{loc:Loc Notif.ThreshStore}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <ComboBox Grid.Row="3" Grid.Column="1" AutomationProperties.AutomationId="Combo_ThreshStore" AutomationProperties.Name="{loc:Loc Notif.ThreshStore}" ItemsSource="{Binding DriverStoreThresholdOptions}" SelectedItem="{Binding DriverStoreCleanupWarningMb, Mode=TwoWay}" />
+                </Grid>
+            </ui:CardExpander>
+
+            <ui:CardControl Icon="{ui:SymbolIcon Send20}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Notif.ActionTitle}" FontSize="14" FontWeight="Medium" />
+                        <TextBlock Text="{Binding NotificationTestStatusText}" FontSize="12"
+                                   Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap"
+                                   Visibility="{Binding NotificationTestStatusText, Converter={StaticResource NonEmptyToVis}}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <ui:Button AutomationProperties.AutomationId="Btn_TestPolicyNotification"
+                               AutomationProperties.Name="{loc:Loc Notif.TestBtn}"
+                               Content="{loc:Loc Notif.TestBtn}"
+                               Appearance="Primary"
+                               Icon="{ui:SymbolIcon Alert20}"
+                               Command="{Binding SendTestPolicyNotificationCommand}"
+                               Margin="0,0,8,0" />
+                    <ui:Button AutomationProperties.AutomationId="Btn_ResetNotifDefaults"
+                               AutomationProperties.Name="{loc:Loc Notif.ResetBtn}"
+                               Content="{loc:Loc Notif.ResetBtn}"
+                               Command="{Binding ResetNotificationDefaultsCommand}" />
+                </StackPanel>
+            </ui:CardControl>
+
+            <!-- 5. About -->
+            <TextBlock Text="{loc:Loc Settings.SectionAbout}" Style="{StaticResource Win11SectionHeaderStyle}" />
+
+            <ui:CardControl Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <Image Source="{DynamicResource KernActiveHorizontalLogoImage}"
+                               Height="22"
+                               HorizontalAlignment="Left"
+                               Margin="0,0,0,8"
+                               FlowDirection="LeftToRight"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+                        <TextBlock Text="{loc:Loc Settings.AboutTitle}" FontSize="13.5" FontWeight="SemiBold" />
+                        <TextBlock Text="{loc:Loc Settings.AboutDesc}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding RuntimeInfoText}" FontSize="11.5" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Margin="0,3,0,0" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:Button Content="{loc:Loc Settings.OpenFeedback}" Command="{Binding NavigateToCommand}" CommandParameter="Feedback" />
+            </ui:CardControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

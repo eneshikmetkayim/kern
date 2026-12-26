@@ -1,0 +1,30 @@
+<Application x:Class="SentinelDriver.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:conv="clr-namespace:SentinelDriver.App.Converters"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ui:ThemesDictionary Theme="Dark" />
+                <ui:ControlsDictionary />
+                <ResourceDictionary Source="Styles/BrandTokens.xaml" />
+                <ResourceDictionary Source="Styles/FluentWin11.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
+            <conv:InverseBoolToVisibilityConverter x:Key="InvBoolToVis" />
+            <conv:NullOrEmptyToVisibilityConverter x:Key="NonEmptyToVis" />
+            <conv:PositiveIntToVisibilityConverter x:Key="PosIntToVis" />
+            <conv:InverseBoolConverter x:Key="InvBool" />
+            <conv:IntEqualsToVisibilityConverter x:Key="IntEqToVis" />
+            <conv:StepCompletedBrushConverter x:Key="StepBrush" />
+            <conv:StatusToBrushConverter x:Key="StatusToBrush" />
+            <conv:RiskToBrushConverter x:Key="RiskToBrush" />
+            <conv:ConsoleLevelToBrushConverter x:Key="ConsoleLevelToBrush" />
+            <conv:JobStageToBrushConverter x:Key="JobStageToBrush" />
+            <conv:RestoreDiffToBrushConverter x:Key="RestoreDiffToBrush" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

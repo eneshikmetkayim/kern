@@ -1,0 +1,265 @@
+<UserControl x:Class="SentinelDriver.App.Views.UpdatesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:loc="clr-namespace:SentinelDriver.App.Converters">
+    <Grid MaxWidth="1020" HorizontalAlignment="Stretch">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Action & Status Filter Bar -->
+        <Border Grid.Row="0" Style="{StaticResource Win11CardStyle}" Padding="12" Margin="0,0,0,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" MinWidth="180" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <ComboBox x:Name="ComboUpdateStatus"
+                          AutomationProperties.AutomationId="Combo_UpdateStatus"
+                          AutomationProperties.Name="{loc:Loc Updates.FilterAll}"
+                          Grid.Column="0" Width="175" Margin="0,0,10,0"
+                          ItemsSource="{Binding UpdateStatusFilterChoices}"
+                          SelectedValuePath="Key"
+                          DisplayMemberPath="Label"
+                          SelectedValue="{Binding SelectedUpdateStatusKey, Mode=TwoWay}" />
+
+                <ui:TextBox Grid.Column="1"
+                            AutomationProperties.Name="{loc:Loc Updates.FilterPlaceholder}"
+                            PlaceholderText="{loc:Loc Updates.FilterPlaceholder}"
+                            Text="{Binding UpdateSearchQuery, UpdateSourceTrigger=PropertyChanged}" />
+
+                <StackPanel Grid.Column="3" Orientation="Horizontal">
+                    <ui:Button x:Name="BtnScanDrivers"
+                               AutomationProperties.AutomationId="Btn_ScanDrivers"
+                               Content="{loc:Loc Updates.ScanNow}"
+                               Icon="{ui:SymbolIcon ArrowSync16}"
+                               Command="{Binding RunFullScanCommand}"
+                               IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Clean Windows 11 Hardware Category Filter Pills -->
+        <WrapPanel Grid.Row="1" Margin="0,0,0,8">
+            <RadioButton Content="{loc:Loc Updates.CatAll}" GroupName="UpdateCat" IsChecked="True"
+                         Style="{StaticResource Win11FilterPillStyle}"
+                         Command="{Binding SetUpdateCategoryCommand}" CommandParameter="All" />
+            <RadioButton Content="{loc:Loc Updates.CatGraphics}" GroupName="UpdateCat"
+                         Style="{StaticResource Win11FilterPillStyle}"
+                         Command="{Binding SetUpdateCategoryCommand}" CommandParameter="Graphics" />
+            <RadioButton Content="{loc:Loc Updates.CatChipset}" GroupName="UpdateCat"
+                         Style="{StaticResource Win11FilterPillStyle}"
+                         Command="{Binding SetUpdateCategoryCommand}" CommandParameter="Chipset" />
+            <RadioButton Content="{loc:Loc Updates.CatNetwork}" GroupName="UpdateCat"
+                         Style="{StaticResource Win11FilterPillStyle}"
+                         Command="{Binding SetUpdateCategoryCommand}" CommandParameter="NetworkBluetooth" />
+            <RadioButton Content="{loc:Loc Updates.CatAudio}" GroupName="UpdateCat"
+                         Style="{StaticResource Win11FilterPillStyle}"
+                         Command="{Binding SetUpdateCategoryCommand}" CommandParameter="Audio" />
+            <RadioButton Content="{loc:Loc Updates.CatStorage}" GroupName="UpdateCat"
+                         Style="{StaticResource Win11FilterPillStyle}"
+                         Command="{Binding SetUpdateCategoryCommand}" CommandParameter="StorageSystem" />
+        </WrapPanel>
+
+        <!-- Batch Selection Bar (Completely Decoupled from Card Expanders) -->
+        <Border Grid.Row="2" Style="{StaticResource Win11CardStyle}" Padding="12,8" Margin="0,0,0,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <CheckBox Grid.Column="0"
+                          AutomationProperties.AutomationId="Chk_SelectAllUpdates"
+                          Content="{loc:Loc Updates.SelectAll}"
+                          IsThreeState="True"
+                          IsChecked="{Binding AreAllVisibleUpdatesSelected, Mode=TwoWay}"
+                          VerticalAlignment="Center"
+                          Margin="0,0,12,0" />
+
+                <Border Grid.Column="1" Style="{StaticResource Win11BadgeStyle}" VerticalAlignment="Center"
+                        Visibility="{Binding SelectedUpdatesCount, Converter={StaticResource PosIntToVis}}">
+                    <TextBlock AutomationProperties.AutomationId="Txt_SelectedUpdatesCount"
+                               Text="{Binding SelectedUpdatesCountText}"
+                               FontSize="12" FontWeight="Medium"
+                               Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                </Border>
+
+                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ui:Button Content="{loc:Loc Updates.ClearSelection}"
+                               Command="{Binding ClearUpdateSelectionCommand}"
+                               IsEnabled="{Binding HasSelectedUpdates}"
+                               Margin="0,0,8,0" />
+                    <ui:Button AutomationProperties.AutomationId="Btn_QueueSelectedUpdates"
+                               Content="{Binding QueueSelectedButtonText}"
+                               Appearance="Primary"
+                               Icon="{ui:SymbolIcon ArrowDownload16}"
+                               Command="{Binding QueueSelectedUpdatesCommand}"
+                               IsEnabled="{Binding HasSelectedUpdates}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Live Parallel Scan Progress Strip (Strictly hidden when idle = 0% CPU) -->
+        <StackPanel Grid.Row="3" Margin="0,0,0,8"
+                    Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
+            <ProgressBar Value="{Binding ProgressValue}" Maximum="{Binding ProgressMax}" Height="4" />
+            <TextBlock Text="{Binding ProgressText}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,4,0,0" />
+        </StackPanel>
+
+        <!-- Virtualized Decoupled Windows 11 Expandable Rows (CheckBox NEVER opens Expander!) -->
+        <ItemsControl Grid.Row="4"
+                      ItemsSource="{Binding FilteredUpdateRows}"
+                      VirtualizingPanel.IsVirtualizing="True"
+                      VirtualizingPanel.VirtualizationMode="Recycling"
+                      ScrollViewer.CanContentScroll="True">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <VirtualizingStackPanel />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.Template>
+                <ControlTemplate TargetType="ItemsControl">
+                    <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto" Padding="0,0,10,16">
+                        <ItemsPresenter />
+                    </ScrollViewer>
+                </ControlTemplate>
+            </ItemsControl.Template>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource Win11CardStyle}" Padding="0" Margin="0,0,0,4">
+                        <StackPanel>
+                            <!-- Decoupled Header Row: [CheckBox] | [Info] | [Quick Actions] | [Expander Chevron] -->
+                            <Grid Margin="10,10,10,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Independent Selection CheckBox (Zero Expander/ToggleButton ancestor!) -->
+                                <CheckBox Grid.Column="0"
+                                          Style="{StaticResource Win11RowCheckBoxStyle}"
+                                          AutomationProperties.AutomationId="{Binding CheckBoxAutomationId}"
+                                          AutomationProperties.Name="{Binding CheckBoxAutomationName}"
+                                          IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                          IsEnabled="{Binding CanQueue}"
+                                          ToolTip="{loc:Loc Updates.SelectRowTooltip}"
+                                          Margin="0,0,8,0" />
+
+                                <!-- Device Summary -->
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                                    <WrapPanel>
+                                        <TextBlock Text="{Binding DeviceName}" FontSize="14" FontWeight="Medium" VerticalAlignment="Center" />
+                                        <Ellipse Width="7" Height="7" Margin="10,0,5,0" VerticalAlignment="Center"
+                                                 Fill="{Binding Status, Converter={StaticResource StatusToBrush}}" />
+                                        <TextBlock Text="{Binding StatusLabel}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                                        <Border Style="{StaticResource Win11BadgeStyle}" Margin="8,0,0,0">
+                                            <TextBlock Text="{Binding SourceBadge}" FontSize="11" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                        </Border>
+                                        <Border Style="{StaticResource Win11BadgeStyle}" Margin="6,0,0,0">
+                                            <TextBlock Text="{Binding OemBadge}" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        </Border>
+                                        <Border Style="{StaticResource Win11BadgeStyle}" Margin="6,0,0,0"
+                                                Visibility="{Binding IsInfoOnly, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="{loc:Loc Updates.InfoOnly}" FontSize="11" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                                        </Border>
+                                        <Border Style="{StaticResource Win11BadgeStyle}" Margin="6,0,0,0"
+                                                Visibility="{Binding VerificationBadge, Converter={StaticResource NonEmptyToVis}}">
+                                            <TextBlock Text="{Binding VerificationBadge}" FontSize="11" />
+                                        </Border>
+                                    </WrapPanel>
+
+                                    <TextBlock Margin="0,3,0,0" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis">
+                                        <Run Text="{loc:Loc Updates.Installed}" />
+                                        <Run Text=": " />
+                                        <Run Text="{Binding InstalledVersion, Mode=OneWay}" />
+                                        <Run Text=" (" />
+                                        <Run Text="{Binding InstalledDateText, Mode=OneWay}" />
+                                        <Run Text=") → " />
+                                        <Run Text="{loc:Loc Updates.Available}" />
+                                        <Run Text=": " />
+                                        <Run Text="{Binding CandidateVersion, Mode=OneWay}" />
+                                        <Run Text=" (" />
+                                        <Run Text="{Binding CandidateDateText, Mode=OneWay}" />
+                                        <Run Text=") · " />
+                                        <Run Text="{Binding CandidateSize, Mode=OneWay}" />
+                                    </TextBlock>
+
+                                    <TextBlock Text="{Binding AltBranchText}" FontSize="11.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0"
+                                               Visibility="{Binding AltBranchText, Converter={StaticResource NonEmptyToVis}}" />
+                                    <TextBlock Text="{Binding InstallStatusMessage}" FontSize="12" FontWeight="Medium" Margin="0,2,0,0"
+                                               Visibility="{Binding InstallStatusMessage, Converter={StaticResource NonEmptyToVis}}" />
+                                </StackPanel>
+
+                                <!-- Quick Row Actions (Neutral Fluent secondary buttons so batch Primary CTA stands out cleanly) -->
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0">
+                                    <ui:Button AutomationProperties.AutomationId="{Binding QueueButtonAutomationId}"
+                                               Content="{loc:Loc Updates.QueueItem}"
+                                               Icon="{ui:SymbolIcon ArrowDownload16}"
+                                               Command="{Binding DataContext.QueueSingleUpdateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                               CommandParameter="{Binding}"
+                                               Visibility="{Binding CanQueue, Converter={StaticResource BoolToVis}}"
+                                               Margin="0,0,6,0" />
+                                    <ui:Button Content="{loc:Loc Updates.OpenSource}"
+                                               Icon="{ui:SymbolIcon Open16}"
+                                               Command="{Binding DataContext.OpenUrlCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                               CommandParameter="{Binding CatalogUrl}"
+                                               Visibility="{Binding CatalogUrl, Converter={StaticResource NonEmptyToVis}}" />
+                                </StackPanel>
+
+                                <!-- Dedicated Expander Chevron ToggleButton (ONLY toggles IsExpanded!) -->
+                                <ToggleButton Grid.Column="3"
+                                              Style="{StaticResource Win11ChevronToggleButtonStyle}"
+                                              AutomationProperties.AutomationId="{Binding ExpanderAutomationId}"
+                                              AutomationProperties.Name="{loc:Loc Updates.Details}"
+                                              ToolTip="{loc:Loc Updates.Details}"
+                                              IsChecked="{Binding IsExpanded, Mode=TwoWay}"
+                                              VerticalAlignment="Center" />
+                            </Grid>
+
+                            <!-- Collapsible Technical Details Panel -->
+                            <Border BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+                                    BorderThickness="0,1,0,0"
+                                    Padding="52,10,16,12"
+                                    Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVis}}">
+                                <StackPanel>
+                                    <TextBlock FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                        <Run Text="{loc:Loc Updates.Inf}" FontWeight="SemiBold" />
+                                        <Run Text=": " />
+                                        <Run Text="{Binding InfName, Mode=OneWay}" />
+                                        <Run Text=" · " />
+                                        <Run Text="{loc:Loc Updates.ExtInf}" FontWeight="SemiBold" />
+                                        <Run Text=": " />
+                                        <Run Text="{Binding ExtendedInfsText, Mode=OneWay}" />
+                                    </TextBlock>
+                                    <TextBlock FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap">
+                                        <Run Text="{loc:Loc Updates.Hwid}" FontWeight="SemiBold" />
+                                        <Run Text=": " />
+                                        <Run Text="{Binding HardwareIdSummary, Mode=OneWay}" />
+                                    </TextBlock>
+                                    <TextBlock FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap">
+                                        <Run Text="{loc:Loc Updates.MatchNote}" FontWeight="SemiBold" />
+                                        <Run Text=": " />
+                                        <Run Text="{Binding MatchDetails, Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Grid>
+</UserControl>
