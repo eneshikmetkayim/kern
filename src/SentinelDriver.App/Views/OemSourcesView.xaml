@@ -1,0 +1,154 @@
+<UserControl x:Class="SentinelDriver.App.Views.OemSourcesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:loc="clr-namespace:SentinelDriver.App.Converters">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,12,24">
+        <StackPanel MaxWidth="1000" HorizontalAlignment="Left">
+            <ui:CardControl Icon="{ui:SymbolIcon DeveloperBoard20}" Margin="0,0,0,4">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <WrapPanel>
+                            <TextBlock FontSize="14" FontWeight="Medium" VerticalAlignment="Center">
+                                <Run Text="{Binding OemResult.VendorName, Mode=OneWay}" />
+                                <Run Text=" — " />
+                                <Run Text="{Binding OemResult.DetectedModel, Mode=OneWay}" />
+                            </TextBlock>
+                            <Border Style="{StaticResource Win11BadgeStyle}" Margin="8,0,0,0"
+                                    Visibility="{Binding OemResult.CleanProductNumber, Converter={StaticResource NonEmptyToVis}}">
+                                <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+                                    <Run Text="SKU: " />
+                                    <Run Text="{Binding OemResult.CleanProductNumber, Mode=OneWay}" FontWeight="SemiBold" />
+                                </TextBlock>
+                            </Border>
+                        </WrapPanel>
+                        <TextBlock FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,3,0,0" TextWrapping="Wrap">
+                            <Run Text="Board ID: " />
+                            <Run Text="{Binding OemResult.SystemBoardId, Mode=OneWay}" />
+                            <Run Text=" · BIOS: " />
+                            <Run Text="{Binding OemResult.CurrentBiosVersion, Mode=OneWay}" />
+                            <Run Text=" (" />
+                            <Run Text="{Binding OemResult.CurrentBiosDate, Mode=OneWay}" />
+                            <Run Text=")" />
+                        </TextBlock>
+                        <TextBlock Text="{Binding OemResult.StatusMessage}" FontSize="11.5"
+                                   Foreground="{DynamicResource TextFillColorTertiaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap"
+                                   Visibility="{Binding OemResult.StatusMessage, Converter={StaticResource NonEmptyToVis}}" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <WrapPanel VerticalAlignment="Center">
+                    <ui:Button AutomationProperties.AutomationId="Btn_OemSupportPortal"
+                               Content="{loc:Loc Oem.SupportPortal}"
+                               Appearance="Primary"
+                               Icon="{ui:SymbolIcon Open16}"
+                               Command="{Binding OpenUrlCommand}"
+                               CommandParameter="{Binding OemResult.SupportPortalUrl}"
+                               Margin="0,0,8,4" />
+                    <ui:Button AutomationProperties.AutomationId="Btn_OemCopySku"
+                               Content="{loc:Loc Oem.CopyModelSku}"
+                               Icon="{ui:SymbolIcon Copy16}"
+                               Command="{Binding CopyOemModelOrSkuCommand}"
+                               ToolTip="{Binding OemResult.CleanProductNumber}"
+                               Margin="0,0,8,4" />
+                    <ui:Button AutomationProperties.AutomationId="Btn_OemBiosPage"
+                               Content="{loc:Loc Oem.BiosPage}"
+                               Command="{Binding OpenUrlCommand}"
+                               CommandParameter="{Binding OemResult.BiosPortalUrl}"
+                               Margin="0,0,0,4" />
+                </WrapPanel>
+            </ui:CardControl>
+
+            <ui:CardExpander Icon="{ui:SymbolIcon Search20}" Margin="0,0,0,4">
+                <ui:CardExpander.Header>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Oem.CustomTitle}" FontSize="14" FontWeight="Medium" />
+                        <TextBlock Text="{loc:Loc Oem.CustomDesc}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </ui:CardExpander.Header>
+                <Grid Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="140" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <ComboBox Grid.Column="0" Margin="0,0,8,0"
+                              AutomationProperties.Name="{loc:Loc Oem.CustomTitle}"
+                              ItemsSource="{Binding CustomOemVendors}"
+                              SelectedItem="{Binding CustomOemVendor}" />
+
+                    <ui:TextBox Grid.Column="1" Margin="0,0,8,0"
+                                AutomationProperties.Name="{loc:Loc Oem.ModelPlaceholder}"
+                                PlaceholderText="{loc:Loc Oem.ModelPlaceholder}"
+                                Text="{Binding CustomOemModel, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <ui:Button Grid.Column="2" Content="{loc:Loc Oem.Query}"
+                               Command="{Binding QueryCustomOemModelCommand}"
+                               IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}"
+                               Margin="0,0,8,0" />
+
+                    <ui:Button Grid.Column="3" Content="{loc:Loc Oem.ResetToDevice}"
+                               Command="{Binding ResetOemToDetectedSystemCommand}"
+                               IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}" />
+                </Grid>
+            </ui:CardExpander>
+
+            <TextBlock Text="{loc:Loc Oem.SectionDrivers}" Style="{StaticResource Win11SectionHeaderStyle}" />
+            <ItemsControl ItemsSource="{Binding OemDrivers}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <ui:CardControl Icon="{ui:SymbolIcon ArrowDownload20}" Margin="0,0,0,4">
+                            <ui:CardControl.Header>
+                                <StackPanel>
+                                    <WrapPanel>
+                                        <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="Medium" VerticalAlignment="Center" />
+                                        <Border Style="{StaticResource Win11BadgeStyle}" Margin="8,0,0,0">
+                                            <TextBlock Text="{Binding Category}" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        </Border>
+                                    </WrapPanel>
+                                    <TextBlock FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0"
+                                               Visibility="{Binding Version, Converter={StaticResource NonEmptyToVis}}">
+                                        <Run Text="{Binding Version, Mode=OneWay}" />
+                                        <Run Text=" · " />
+                                        <Run Text="{Binding ReleaseDate, Mode=OneWay}" />
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding Notes}" FontSize="11.5" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap"
+                                               Visibility="{Binding Notes, Converter={StaticResource NonEmptyToVis}}" />
+                                </StackPanel>
+                            </ui:CardControl.Header>
+                            <ui:Button Content="{loc:Loc Oem.Open}"
+                                       Icon="{ui:SymbolIcon Open16}"
+                                       Command="{Binding DataContext.OpenUrlCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                       CommandParameter="{Binding DownloadUrl}" />
+                        </ui:CardControl>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Text="{loc:Loc Oem.SectionGpuChipset}" Style="{StaticResource Win11SectionHeaderStyle}" />
+            <ItemsControl ItemsSource="{Binding GpuChipsetLinks}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <ui:CardControl Icon="{ui:SymbolIcon Globe20}" Margin="0,0,0,4">
+                            <ui:CardControl.Header>
+                                <StackPanel>
+                                    <TextBlock FontSize="14" FontWeight="Medium">
+                                        <Run Text="{Binding Vendor, Mode=OneWay}" />
+                                        <Run Text=" — " />
+                                        <Run Text="{Binding PortalTitle, Mode=OneWay}" />
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding HardwareName}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </ui:CardControl.Header>
+                            <ui:Button Content="{loc:Loc Oem.OpenPortal}"
+                                       Icon="{ui:SymbolIcon Open16}"
+                                       Command="{Binding DataContext.OpenUrlCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                       CommandParameter="{Binding Url}" />
+                        </ui:CardControl>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

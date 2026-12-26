@@ -1,0 +1,1130 @@
+<UserControl x:Class="SentinelDriver.App.Views.TuningView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:loc="clr-namespace:SentinelDriver.App.Converters">
+    <Grid MaxWidth="1000" HorizontalAlignment="Left">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Dynamic Hardware & Power Context Strip -->
+        <Border Grid.Row="0" Style="{StaticResource Win11CardStyle}" Padding="14,10" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <WrapPanel>
+                        <TextBlock Text="{loc:Loc Perf.ContextTitle}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <Border Style="{StaticResource Win11BadgeStyle}" Margin="8,0,0,0"
+                                Visibility="{Binding DynamicProfile.ProfileBadge, Converter={StaticResource NonEmptyToVis}}">
+                            <TextBlock Text="{Binding DynamicProfile.ProfileBadge}" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                        </Border>
+                        <Border Style="{StaticResource Win11BadgeStyle}" Margin="6,0,0,0">
+                            <TextBlock Text="{Binding AdaptiveRefreshSummary}" FontSize="11"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </Border>
+                    </WrapPanel>
+                    <TextBlock Text="{Binding DynamicProfile.ContextSummary}" FontSize="12"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,3,0,0" TextWrapping="Wrap"
+                               Visibility="{Binding DynamicProfile.ContextSummary, Converter={StaticResource NonEmptyToVis}}" />
+                </StackPanel>
+
+                <ui:Button Grid.Column="1"
+                           Content="{loc:Loc Tuning.RollbackShortcut}"
+                           Icon="{ui:SymbolIcon History20}"
+                           Command="{Binding NavigateToCommand}"
+                           CommandParameter="Schedule"
+                           VerticalAlignment="Center"
+                           Margin="12,0,0,0" />
+            </Grid>
+        </Border>
+
+        <!-- Clean Windows 11 5-Tab Segmented Navigation Strip (fits neatly on 1 row in LTR & RTL) -->
+        <WrapPanel Grid.Row="1" Margin="0,0,0,12">
+            <RadioButton x:Name="Tab_PerfMsi"
+                         AutomationProperties.AutomationId="Tab_PerfMsi"
+                         AutomationProperties.Name="{loc:Loc Perf.TabMsi}"
+                         GroupName="PerformanceSubTabs"
+                         Style="{StaticResource Win11FilterPillStyle}"
+                         IsChecked="{Binding IsTuningMsiTab, Mode=TwoWay}"
+                         Margin="0,0,5,4"
+                         Padding="11,7">
+                <StackPanel Orientation="Horizontal">
+                    <ui:SymbolIcon Symbol="DeveloperBoard20" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{loc:Loc Perf.TabMsi}" FontSize="12.5" VerticalAlignment="Center" />
+                </StackPanel>
+            </RadioButton>
+
+            <RadioButton x:Name="Tab_PerfWindows"
+                         AutomationProperties.AutomationId="Tab_PerfWindows"
+                         AutomationProperties.Name="{loc:Loc Perf.TabWindows}"
+                         GroupName="PerformanceSubTabs"
+                         Style="{StaticResource Win11FilterPillStyle}"
+                         IsChecked="{Binding IsTuningInputLagTab, Mode=TwoWay}"
+                         Margin="0,0,5,4"
+                         Padding="11,7">
+                <StackPanel Orientation="Horizontal">
+                    <ui:SymbolIcon Symbol="Timer20" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{loc:Loc Perf.TabWindows}" FontSize="12.5" VerticalAlignment="Center" />
+                </StackPanel>
+            </RadioButton>
+
+            <RadioButton x:Name="Tab_PerfMemory"
+                         AutomationProperties.AutomationId="Tab_PerfMemory"
+                         AutomationProperties.Name="{loc:Loc Perf.TabMemory}"
+                         GroupName="PerformanceSubTabs"
+                         Style="{StaticResource Win11FilterPillStyle}"
+                         IsChecked="{Binding IsPerfMemoryTab, Mode=TwoWay}"
+                         Margin="0,0,5,4"
+                         Padding="11,7">
+                <StackPanel Orientation="Horizontal">
+                    <ui:SymbolIcon Symbol="Memory16" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{loc:Loc Perf.TabMemory}" FontSize="12.5" VerticalAlignment="Center" />
+                </StackPanel>
+            </RadioButton>
+
+            <RadioButton x:Name="Tab_PerfHealth"
+                         AutomationProperties.AutomationId="Tab_PerfHealth"
+                         AutomationProperties.Name="{loc:Loc Perf.TabHealth}"
+                         GroupName="PerformanceSubTabs"
+                         Style="{StaticResource Win11FilterPillStyle}"
+                         IsChecked="{Binding IsPerfHealthTab, Mode=TwoWay}"
+                         Margin="0,0,5,4"
+                         Padding="11,7">
+                <StackPanel Orientation="Horizontal">
+                    <ui:SymbolIcon Symbol="HardDrive20" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{loc:Loc Perf.TabHealth}" FontSize="12.5" VerticalAlignment="Center" />
+                </StackPanel>
+            </RadioButton>
+
+            <RadioButton x:Name="Tab_PerfArch"
+                         AutomationProperties.AutomationId="Tab_PerfArch"
+                         AutomationProperties.Name="{loc:Loc Perf.TabArch}"
+                         GroupName="PerformanceSubTabs"
+                         Style="{StaticResource Win11FilterPillStyle}"
+                         IsChecked="{Binding IsPerfArchTab, Mode=TwoWay}"
+                         Margin="0,0,0,4"
+                         Padding="11,7">
+                <StackPanel Orientation="Horizontal">
+                    <ui:SymbolIcon Symbol="Beaker20" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{loc:Loc Perf.TabArch}" FontSize="12.5" VerticalAlignment="Center" />
+                </StackPanel>
+            </RadioButton>
+        </WrapPanel>
+
+        <!-- TAB 1: MSI & Interrupts -->
+        <Grid Grid.Row="2" Visibility="{Binding IsTuningMsiTab, Converter={StaticResource BoolToVis}}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Custom KERN Hardware Guard Callout -->
+            <Border Grid.Row="0" Style="{StaticResource Win11CardStyle}" Padding="0" Margin="0,0,0,10" ClipToBounds="True">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="4" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Background="{DynamicResource KernSemanticCautionBrush}" />
+                    <Border Grid.Column="1" Width="32" Height="32" CornerRadius="6" Margin="12,11,10,11" VerticalAlignment="Top"
+                            Background="{DynamicResource SubtleFillColorSecondaryBrush}">
+                        <ui:SymbolIcon Symbol="ShieldCheckmark20" FontSize="17" Foreground="{DynamicResource KernSemanticCautionBrush}" />
+                    </Border>
+                    <StackPanel Grid.Column="2" Margin="0,10,14,10">
+                        <TextBlock Text="{loc:Loc Tuning.MsiGuardTitle}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <TextBlock Text="{loc:Loc Tuning.MsiGuardMsg}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="1" Style="{StaticResource Win11CardStyle}" Padding="14,10" Margin="0,0,0,8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="260" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <ui:TextBox Grid.Column="0"
+                                AutomationProperties.AutomationId="Txt_MsiSearch"
+                                AutomationProperties.Name="{loc:Loc Tuning.SearchPlaceholder}"
+                                PlaceholderText="{loc:Loc Tuning.SearchPlaceholder}"
+                                Text="{Binding MsiSearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                                Margin="0,0,12,0" />
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock Text="{loc:Loc Tuning.UnlockUsb}" FontSize="12.5"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                   VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <ui:ToggleSwitch AutomationProperties.Name="{loc:Loc Tuning.UnlockUsb}" IsChecked="{Binding UnlockHighRiskUsb}" />
+                    </StackPanel>
+
+                    <ui:Button Grid.Column="3" Content="{loc:Loc Tuning.BackupApply}"
+                               Appearance="Primary"
+                               Icon="{ui:SymbolIcon Save20}"
+                               Command="{Binding ApplyMsiChangesCommand}" />
+                </Grid>
+            </Border>
+
+            <!-- Explicit Column Headers -->
+            <Grid Grid.Row="2" Margin="16,4,26,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="100" />
+                    <ColumnDefinition Width="156" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="{loc:Loc Tuning.ColDevice}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <TextBlock Grid.Column="1" Text="{loc:Loc Tuning.ColMsi}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="{loc:Loc Tuning.ColPriority}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="12,0,0,0" />
+            </Grid>
+
+            <ItemsControl Grid.Row="3"
+                          ItemsSource="{Binding FilteredMsiDevices}"
+                          VirtualizingPanel.IsVirtualizing="True"
+                          VirtualizingPanel.VirtualizationMode="Recycling"
+                          ScrollViewer.CanContentScroll="True">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.Template>
+                    <ControlTemplate TargetType="ItemsControl">
+                        <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto" Padding="0,0,10,16">
+                            <ItemsPresenter />
+                        </ScrollViewer>
+                    </ControlTemplate>
+                </ItemsControl.Template>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Win11CardStyle}" Margin="0,0,0,4">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="100" />
+                                    <ColumnDefinition Width="156" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                    <WrapPanel>
+                                        <TextBlock Text="{Binding DeviceName}" FontSize="13.5" FontWeight="Medium" VerticalAlignment="Center" />
+                                        <Ellipse Width="6" Height="6" Fill="{Binding RiskLevel, Converter={StaticResource RiskToBrush}}" Margin="8,0,4,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding RiskLabel}" FontSize="11.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                                        <ui:SymbolIcon Symbol="QuestionCircle16" Margin="6,0,0,0"
+                                                       Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                                       ToolTip="{Binding BeginnerTooltip}" />
+                                    </WrapPanel>
+                                    <TextBlock FontSize="11.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0">
+                                        <Run Text="{Binding Category, Mode=OneWay}" />
+                                        <Run Text=" · " />
+                                        <Run Text="{Binding VenDevText, Mode=OneWay}" />
+                                        <Run Text=" · Limit: " />
+                                        <Run Text="{Binding LimitText, Mode=OneWay}" />
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding RiskReason}" FontSize="11.5" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <ui:ToggleSwitch AutomationProperties.Name="{Binding DeviceName}" IsChecked="{Binding MsiSupported}" IsEnabled="{Binding IsUnlocked}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                    <ComboBox AutomationProperties.AutomationId="Combo_MsiPriority"
+                                              AutomationProperties.Name="{Binding DeviceName}"
+                                              ToolTip="{loc:Loc Tuning.PriorityTip}"
+                                              ItemsSource="{Binding DataContext.PriorityOptions, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                              SelectedItem="{Binding DevicePriority}"
+                                              IsEnabled="{Binding IsUnlocked}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Grid>
+
+        <!-- TAB 2: Latency, Windows Performance & BCD Health Auditor -->
+        <ScrollViewer Grid.Row="2"
+                      VerticalScrollBarVisibility="Auto"
+                      Padding="0,0,12,24"
+                      Visibility="{Binding IsTuningInputLagTab, Converter={StaticResource BoolToVis}}">
+            <StackPanel>
+                <!-- Live Timer Resolution + On-Demand Before/After Micro-Check -->
+                <ui:CardControl Icon="{ui:SymbolIcon Timer20}" Margin="0,0,0,6">
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <WrapPanel>
+                                <TextBlock Text="{loc:Loc Tuning.TimerTitle}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <Border Style="{StaticResource Win11BadgeStyle}" Margin="8,2,0,0">
+                                    <TextBlock Text="{loc:Loc Tuning.SafeBadge}" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                </Border>
+                            </WrapPanel>
+                            <TextBlock Margin="0,3,0,0" FontSize="12" FlowDirection="LeftToRight" HorizontalAlignment="Left" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                <Run Text="{Binding TimerResolution.CurrentMs, StringFormat={}{0:F4} ms, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                <Run Text=" · Min: " />
+                                <Run Text="{Binding TimerResolution.MinMs, StringFormat={}{0:F3} ms, Mode=OneWay}" />
+                                <Run Text=" · Max: " />
+                                <Run Text="{Binding TimerResolution.MaxMs, StringFormat={}{0:F4} ms, Mode=OneWay}" />
+                                <Run Text=" · Jitter: " />
+                                <Run Text="{Binding TimerJitterText, Mode=OneWay}" />
+                            </TextBlock>
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <WrapPanel VerticalAlignment="Center">
+                        <ui:Button Content="{loc:Loc Perf.MeasureBtn}"
+                                   Icon="{ui:SymbolIcon Pulse20}"
+                                   Command="{Binding MeasureBeforeAfterSnapshotCommand}"
+                                   IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}"
+                                   Margin="0,0,8,4" />
+                        <ui:Button Content="{loc:Loc Tuning.ApplyGamingPreset}"
+                                   Appearance="Primary"
+                                   Icon="{ui:SymbolIcon Flash20}"
+                                   Command="{Binding ApplySafeInputLagPresetCommand}"
+                                   Margin="0,0,0,4" />
+                    </WrapPanel>
+                </ui:CardControl>
+
+                <!-- Real Before -> After Measurement Comparison Card -->
+                <Border Style="{StaticResource Win11CardStyle}" Margin="0,0,0,8"
+                        Visibility="{Binding HasComparisonReport, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <WrapPanel Margin="0,0,0,8">
+                            <TextBlock Text="{loc:Loc Perf.BeforeAfterTitle}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <Border Style="{StaticResource Win11BadgeStyle}" Margin="8,0,0,0"
+                                    Visibility="{Binding LastComparisonReport.IsPostRebootVerified, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{loc:Loc Perf.PostRebootBadge}" FontSize="11" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                            </Border>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding LastComparisonReport.SummaryText}" FontSize="12"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,0,0,8" />
+
+                        <ItemsControl ItemsSource="{Binding ComparisonRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,2,0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="150" />
+                                            <ColumnDefinition Width="150" />
+                                            <ColumnDefinition Width="130" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding MetricLabel}" FontSize="12" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{Binding BeforeText}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Text="{Binding AfterText}" FontSize="12" FontWeight="Medium" VerticalAlignment="Center" />
+                                        <Border Grid.Column="3" Style="{StaticResource Win11BadgeStyle}" HorizontalAlignment="Right">
+                                            <TextBlock Text="{Binding DeltaText}" FontSize="11" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- BCD Health Auditor (Anti-Placebo, Native Windows 11 Invariant TSC) -->
+                <TextBlock Text="{loc:Loc Perf.SectionBcd}" Style="{StaticResource Win11SectionHeaderStyle}" />
+                <Border Style="{StaticResource Win11CardStyle}" Margin="0,0,0,6">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <WrapPanel>
+                                    <TextBlock Text="{loc:Loc Perf.BcdTitle}" FontSize="14" FontWeight="Medium" VerticalAlignment="Center" />
+                                    <Border Style="{StaticResource Win11BadgeStyle}" Margin="8,0,0,0"
+                                            Visibility="{Binding BcdAuditReport.IsHealthyNativeTsc, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Text="{loc:Loc Perf.BcdHealthyBadge}" FontSize="11" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                    </Border>
+                                </WrapPanel>
+                                <TextBlock Text="{Binding BcdAuditReport.SummaryText}" FontSize="12"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                <WrapPanel Margin="0,5,0,0">
+                                    <Border Style="{StaticResource Win11BadgeStyle}" Margin="0,0,6,2">
+                                        <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                            <Run Text="Hypervisor: " /><Run Text="{Binding BcdAuditReport.HypervisorLaunchType, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </Border>
+                                    <Border Style="{StaticResource Win11BadgeStyle}" Margin="0,0,6,2">
+                                        <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                            <Run Text="NX: " /><Run Text="{Binding BcdAuditReport.NxPolicy, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </Border>
+                                    <Border Style="{StaticResource Win11BadgeStyle}" Margin="0,0,6,2">
+                                        <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                            <Run Text="BootMenu: " /><Run Text="{Binding BcdAuditReport.BootMenuPolicy, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </Border>
+                                </WrapPanel>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                <ui:Button Content="{loc:Loc TitleBar.RunAsAdmin}"
+                                           Icon="{ui:SymbolIcon ShieldKeyhole16}"
+                                           Command="{Binding PromptElevationDialogCommand}"
+                                           Visibility="{Binding BcdAuditReport.RequiresElevation, Converter={StaticResource BoolToVis}}"
+                                           Margin="0,0,6,0" />
+                                <ui:Button Content="{loc:Loc Tuning.Refresh}"
+                                           Icon="{ui:SymbolIcon ArrowClockwise16}"
+                                           Command="{Binding RefreshBcdAuditCommand}"
+                                           Margin="0,0,6,0" />
+                                <ui:Button Content="{loc:Loc Perf.BcdRestoreBtn}"
+                                           Icon="{ui:SymbolIcon ShieldCheckmark20}"
+                                           Command="{Binding RestoreBcdNativeTscCommand}"
+                                           Visibility="{Binding HasBcdAnomalies, Converter={StaticResource BoolToVis}}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <ItemsControl ItemsSource="{Binding BcdFindings}" Margin="0,8,0,0"
+                                      Visibility="{Binding HasBcdAnomalies, Converter={StaticResource BoolToVis}}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <ui:InfoBar IsOpen="True" IsClosable="False" Severity="Warning"
+                                                Title="{Binding Key}"
+                                                Message="{Binding Explanation}"
+                                                Margin="0,0,0,4" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Win32PrioritySeparation Quick Presets -->
+                <ui:CardControl Icon="{ui:SymbolIcon Options20}" Margin="0,0,0,6">
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <TextBlock Text="{loc:Loc Perf.Win32PrioTitle}" FontSize="14" FontWeight="Medium" />
+                            <TextBlock Text="{loc:Loc Perf.Win32PrioDesc}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <WrapPanel VerticalAlignment="Center">
+                        <ui:Button Content="0x02 (Default)" Command="{Binding SetWin32PriorityPresetCommand}" CommandParameter="0x02" Margin="0,0,6,2" />
+                        <ui:Button Content="0x26 (Balanced)" Command="{Binding SetWin32PriorityPresetCommand}" CommandParameter="0x26" Margin="0,0,6,2" />
+                        <ui:Button Content="0x28 (Short Fixed)" Command="{Binding SetWin32PriorityPresetCommand}" CommandParameter="0x28" Margin="0,0,0,2" />
+                    </WrapPanel>
+                </ui:CardControl>
+
+                <!-- Proven Windows Performance & Input Lag Settings -->
+                <TextBlock Text="{loc:Loc Tuning.SectionMmcss}" Style="{StaticResource Win11SectionHeaderStyle}" />
+                <ItemsControl ItemsSource="{Binding InputLagSettings}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <ui:CardControl Icon="{ui:SymbolIcon Options20}" Margin="0,0,0,4">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <WrapPanel>
+                                            <TextBlock Text="{Binding DisplayName}" FontSize="14" FontWeight="Medium" VerticalAlignment="Center" />
+                                            <Border Style="{StaticResource Win11BadgeStyle}" Margin="8,0,0,0">
+                                                <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+                                                    <Run Text="{Binding CurrentValue, Mode=OneWay}" />
+                                                    <Run Text=" → " />
+                                                    <Run Text="{Binding RecommendedValue, Mode=OneWay}" />
+                                                </TextBlock>
+                                            </Border>
+                                        </WrapPanel>
+                                        <TextBlock Text="{Binding Description}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:Button Content="{loc:Loc Tuning.Change}"
+                                           Icon="{ui:SymbolIcon ArrowSwap20}"
+                                           IsEnabled="{Binding CanToggle}"
+                                           Command="{Binding DataContext.ToggleInputLagSettingCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                           CommandParameter="{Binding}" />
+                            </ui:CardControl>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Network Adapter Latency -->
+                <TextBlock Text="{loc:Loc Tuning.SectionNetwork}" Style="{StaticResource Win11SectionHeaderStyle}" />
+                <ItemsControl ItemsSource="{Binding NetworkAdapters}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <ui:CardControl Icon="{ui:SymbolIcon Wifi120}" Margin="0,0,0,4">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <WrapPanel>
+                                            <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Medium" VerticalAlignment="Center" />
+                                            <Border Style="{StaticResource Win11BadgeStyle}" Margin="8,0,0,0">
+                                                <TextBlock Text="{Binding Status}" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                            </Border>
+                                        </WrapPanel>
+                                        <TextBlock Text="{Binding InterfaceDescription}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                                        <WrapPanel Margin="0,5,0,0">
+                                            <Border Style="{StaticResource Win11BadgeStyle}" Margin="0,0,6,2">
+                                                <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                                    <Run Text="nt_rtf64: " /><Run Text="{Binding NtRtf64Enabled, Mode=OneWay}" />
+                                                </TextBlock>
+                                            </Border>
+                                            <Border Style="{StaticResource Win11BadgeStyle}" Margin="0,0,6,2">
+                                                <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                                    <Run Text="RSC IPv4/v6: " /><Run Text="{Binding RscIPv4Enabled, Mode=OneWay}" /><Run Text="/" /><Run Text="{Binding RscIPv6Enabled, Mode=OneWay}" />
+                                                </TextBlock>
+                                            </Border>
+                                            <Border Style="{StaticResource Win11BadgeStyle}" Margin="0,0,6,2">
+                                                <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                                    <Run Text="Flow Control: " /><Run Text="{Binding FlowControl, Mode=OneWay}" />
+                                                </TextBlock>
+                                            </Border>
+                                            <Border Style="{StaticResource Win11BadgeStyle}" Margin="0,0,6,2">
+                                                <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                                    <Run Text="Interrupt Mod: " /><Run Text="{Binding InterruptModeration, Mode=OneWay}" />
+                                                </TextBlock>
+                                            </Border>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:Button Content="{loc:Loc Tuning.ToggleNtRtf64}"
+                                           IsEnabled="{Binding HasNtRtf64Binding}"
+                                           Command="{Binding DataContext.ToggleNtRtf64Command, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                           CommandParameter="{Binding}" />
+                            </ui:CardControl>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Power Plan & AC USB 3 LPM -->
+                <TextBlock Text="{loc:Loc Tuning.SectionPower}" Style="{StaticResource Win11SectionHeaderStyle}" />
+                <ui:CardControl Icon="{ui:SymbolIcon BatteryCharge20}" Margin="0,0,0,4">
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <TextBlock Text="{loc:Loc Tuning.ActivePowerPlan}" FontSize="14" FontWeight="Medium" />
+                            <TextBlock FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0">
+                                <Run Text="AC USB 3 LPM: " />
+                                <Run Text="{Binding InputLagSnapshot.ActiveUsb3LpmAc, Mode=OneWay}" />
+                            </TextBlock>
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <WrapPanel VerticalAlignment="Center">
+                        <ComboBox Width="210"
+                                  AutomationProperties.AutomationId="Combo_PowerPlan"
+                                  AutomationProperties.Name="{loc:Loc Tuning.PowerPlanLabel}"
+                                  Margin="0,0,8,0"
+                                  ItemsSource="{Binding PowerPlans}"
+                                  DisplayMemberPath="Name"
+                                  SelectedItem="{Binding SelectedPowerPlan}" />
+                        <ui:Button Content="{loc:Loc Tuning.Apply}"
+                                   Command="{Binding ApplySelectedPowerPlanCommand}"
+                                   Margin="0,0,8,0" />
+                        <ui:Button Content="{loc:Loc Tuning.Usb3LpmOff}"
+                                   Command="{Binding SetUsb3LpmOffCommand}" />
+                    </WrapPanel>
+                </ui:CardControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- TAB 3: Memory, Standby Cache & Safe DriverStore Cleanup -->
+        <ScrollViewer Grid.Row="2"
+                      VerticalScrollBarVisibility="Auto"
+                      Padding="0,0,12,24"
+                      Visibility="{Binding IsPerfMemoryTab, Converter={StaticResource BoolToVis}}">
+            <StackPanel>
+                <!-- Live RAM & Standby Cache Card -->
+                <TextBlock Text="{loc:Loc Perf.SectionMemory}" Style="{StaticResource Win11SectionHeaderStyle}" Margin="0,0,0,8" />
+                <Border Style="{StaticResource Win11CardStyle}" Margin="0,0,0,8">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <WrapPanel>
+                                    <TextBlock Text="{loc:Loc Perf.MemoryTitle}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <Border Style="{StaticResource Win11BadgeStyle}" Margin="8,0,0,0">
+                                        <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+                                            <Run Text="{Binding MemoryStatus.MemoryLoadPercent, Mode=OneWay}" /><Run Text="%" />
+                                        </TextBlock>
+                                    </Border>
+                                </WrapPanel>
+                                <WrapPanel Margin="0,6,0,0">
+                                    <Border Style="{StaticResource Win11BadgeStyle}" Margin="0,0,6,4">
+                                        <TextBlock FontSize="11.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                            <Run Text="Total: " /><Run Text="{Binding MemoryStatus.TotalMb, StringFormat={}{0:F0} MB, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                        </TextBlock>
+                                    </Border>
+                                    <Border Style="{StaticResource Win11BadgeStyle}" Margin="0,0,6,4">
+                                        <TextBlock FontSize="11.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                            <Run Text="Used: " /><Run Text="{Binding MemoryStatus.UsedMb, StringFormat={}{0:F0} MB, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                        </TextBlock>
+                                    </Border>
+                                    <Border Style="{StaticResource Win11BadgeStyle}" Margin="0,0,6,4">
+                                        <TextBlock FontSize="11.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                            <Run Text="Standby: " /><Run Text="{Binding MemoryStatus.StandbyMb, StringFormat={}{0:F0} MB, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                            <Run Text=" (" /><Run Text="{Binding MemoryStatus.StandbyPercentText, Mode=OneWay}" /><Run Text=")" />
+                                        </TextBlock>
+                                    </Border>
+                                    <Border Style="{StaticResource Win11BadgeStyle}" Margin="0,0,6,4">
+                                        <TextBlock FontSize="11.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                            <Run Text="Modified: " /><Run Text="{Binding MemoryStatus.ModifiedMb, StringFormat={}{0:F0} MB, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </Border>
+                                    <Border Style="{StaticResource Win11BadgeStyle}" Margin="0,0,6,4">
+                                        <TextBlock FontSize="11.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                            <Run Text="Free: " /><Run Text="{Binding MemoryStatus.FreeMb, StringFormat={}{0:F0} MB, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                        </TextBlock>
+                                    </Border>
+                                </WrapPanel>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                <ui:Button Content="{loc:Loc Tuning.Refresh}"
+                                           Icon="{ui:SymbolIcon ArrowClockwise16}"
+                                           Command="{Binding RefreshMemoryAndCleanupCommand}"
+                                           IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}"
+                                           Margin="0,0,8,0" />
+                                <ui:Button Content="{loc:Loc Perf.PurgeStandbyBtn}"
+                                           Appearance="Primary"
+                                           Icon="{ui:SymbolIcon Broom20}"
+                                           Command="{Binding PurgeStandbyMemoryCommand}"
+                                           IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Custom KERN Smart Memory Guidance Callout (respects NotificationPreferences) -->
+                        <Border Style="{StaticResource Win11CardStyle}" Padding="0" Margin="0,8,0,0" ClipToBounds="True"
+                                Visibility="{Binding ShowMemoryPressureBanner, Converter={StaticResource BoolToVis}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Background="{DynamicResource AccentFillColorDefaultBrush}" />
+                                <ui:SymbolIcon Grid.Column="1" Symbol="Info20" FontSize="17" Margin="12,11,10,11" VerticalAlignment="Top"
+                                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                <StackPanel Grid.Column="2" Margin="0,9,14,9">
+                                    <TextBlock Text="{loc:Loc Perf.StandbyGuidanceTitle}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                    <TextBlock Text="{Binding MemoryStatus.RecommendationText}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <TextBlock Text="{Binding MemoryActionFeedback}" FontSize="12" FontWeight="Medium"
+                                   Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,6,0,0"
+                                   Visibility="{Binding MemoryActionFeedback, Converter={StaticResource NonEmptyToVis}}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Layer 1: KERN Temporary .cab Cache -->
+                <TextBlock Text="{loc:Loc Perf.SectionCleanup}" Style="{StaticResource Win11SectionHeaderStyle}" />
+                <ui:CardControl Icon="{ui:SymbolIcon Delete20}" Margin="0,0,0,6">
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <TextBlock Text="{loc:Loc Perf.KernCacheTitle}" FontSize="14" FontWeight="Medium" />
+                            <TextBlock FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0">
+                                <Run Text="{Binding CleanupReport.KernCacheSizeText, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                <Run Text=" · " />
+                                <Run Text="{Binding CleanupReport.KernCacheFileCount, Mode=OneWay}" />
+                                <Run Text=" files · " />
+                                <Run Text="{Binding CleanupReport.KernCachePath, Mode=OneWay}" />
+                            </TextBlock>
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <ui:Button Content="{loc:Loc Perf.CleanCacheBtn}"
+                               Icon="{ui:SymbolIcon Delete16}"
+                               Command="{Binding CleanKernTempCacheCommand}"
+                               IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}" />
+                </ui:CardControl>
+
+                <!-- Layer 2: Safe Superseded Windows DriverStore Cleanup -->
+                <ui:CardControl Icon="{ui:SymbolIcon Archive20}" Margin="0,0,0,6">
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <WrapPanel>
+                                <TextBlock Text="{loc:Loc Perf.SupersededTitle}" FontSize="14" FontWeight="Medium" VerticalAlignment="Center" />
+                                <Border Style="{StaticResource Win11BadgeStyle}" Margin="8,0,0,0">
+                                    <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+                                        <Run Text="{Binding SupersededDriverPackages.Count, Mode=OneWay}" />
+                                        <Run Text=" packages · " />
+                                        <Run Text="{Binding CleanupReport.SupersededTotalSizeText, Mode=OneWay}" />
+                                    </TextBlock>
+                                </Border>
+                            </WrapPanel>
+                            <TextBlock FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,3,0,0" TextWrapping="Wrap">
+                                <Run Text="{loc:Loc Perf.SupersededDesc}" /><Run Text=" (Total 3rd-party DriverStore: " /><Run Text="{Binding CleanupReport.TotalDriverStoreSizeText, Mode=OneWay}" /><Run Text=" · Active: " /><Run Text="{Binding CleanupReport.ActiveThirdPartyCount, Mode=OneWay}" /><Run Text=")" />
+                            </TextBlock>
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <ui:Button Content="{loc:Loc Perf.ScanSupersededBtn}"
+                                   Icon="{ui:SymbolIcon Search16}"
+                                   Command="{Binding RefreshMemoryAndCleanupCommand}"
+                                   IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}"
+                                   Margin="0,0,8,0" />
+                        <ui:Button Content="{loc:Loc Perf.CleanSupersededBtn}"
+                                   Icon="{ui:SymbolIcon Broom20}"
+                                   Command="{Binding CleanSupersededDriversCommand}"
+                                   IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}" />
+                    </StackPanel>
+                </ui:CardControl>
+
+                <!-- Custom KERN DriverStore Cleanup Threshold Alert -->
+                <Border Style="{StaticResource Win11CardStyle}" Padding="0" Margin="0,0,0,6" ClipToBounds="True"
+                        Visibility="{Binding ShowDriverStoreCleanupAlert, Converter={StaticResource BoolToVis}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="4" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Background="{DynamicResource AccentFillColorDefaultBrush}" />
+                        <ui:SymbolIcon Grid.Column="1" Symbol="Broom20" FontSize="17" Margin="12,10,10,10" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                        <TextBlock Grid.Column="2" Margin="0,9,14,9" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" VerticalAlignment="Center">
+                            <Run Text="{loc:Loc Perf.CleanupThresholdHit}" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" /><Run Text=" (" /><Run Text="{Binding CleanupReport.SupersededTotalSizeText, Mode=OneWay}" /><Run Text=")" />
+                        </TextBlock>
+                    </Grid>
+                </Border>
+
+                <TextBlock Text="{Binding CleanupActionFeedback}" FontSize="12" FontWeight="Medium"
+                           Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,2,0,8"
+                           Visibility="{Binding CleanupActionFeedback, Converter={StaticResource NonEmptyToVis}}" />
+
+                <ItemsControl ItemsSource="{Binding SupersededDriverPackages}" Margin="0,2,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Win11CardStyle}" Padding="14,10" Margin="0,0,0,4">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <WrapPanel>
+                                            <TextBlock Text="{Binding DeviceName}" FontSize="13.5" FontWeight="Medium" VerticalAlignment="Center" />
+                                            <Border Style="{StaticResource Win11BadgeStyle}" Margin="8,0,0,0">
+                                                <TextBlock Text="{Binding PublishedInfName}" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                            </Border>
+                                            <Border Style="{StaticResource Win11BadgeStyle}" Margin="6,0,0,0"
+                                                    Visibility="{Binding IsProtectedCritical, Converter={StaticResource BoolToVis}}">
+                                                <TextBlock Text="{loc:Loc Perf.ProtectedBadge}" FontSize="11" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                                            </Border>
+                                        </WrapPanel>
+                                        <TextBlock FontSize="11.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0">
+                                            <Run Text="{Binding OriginalInfName, Mode=OneWay}" />
+                                            <Run Text=" · " />
+                                            <Run Text="{Binding OldVersion, Mode=OneWay}" />
+                                            <Run Text=" → " />
+                                            <Run Text="{Binding NewerVersion, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                            <Run Text=" · " />
+                                            <Run Text="{Binding DeviceClass, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <Border Grid.Column="1" Style="{StaticResource Win11BadgeStyle}" VerticalAlignment="Center" Margin="12,0,0,0">
+                                        <TextBlock Text="{Binding SizeText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- TAB 4: Driverless S.M.A.R.T. Disk & Laptop Battery Health -->
+        <ScrollViewer Grid.Row="2"
+                      VerticalScrollBarVisibility="Auto"
+                      Padding="0,0,12,24"
+                      Visibility="{Binding IsPerfHealthTab, Converter={StaticResource BoolToVis}}">
+            <StackPanel>
+                <ui:CardControl Icon="{ui:SymbolIcon HardDrive20}" Margin="0,0,0,8">
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <TextBlock Text="{loc:Loc Perf.HealthHeaderTitle}" FontSize="14" FontWeight="Medium" />
+                            <TextBlock Text="{loc:Loc Perf.HealthHeaderDesc}" FontSize="12"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <ui:Button Content="{loc:Loc Perf.RefreshHealthBtn}"
+                               Appearance="Primary"
+                               Icon="{ui:SymbolIcon ArrowClockwise16}"
+                               Command="{Binding RefreshHardwareHealthCommand}"
+                               IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}" />
+                </ui:CardControl>
+
+                <!-- Custom KERN Fluent Elevation Callout (replaces vanilla InfoBar!) -->
+                <Border AutomationProperties.AutomationId="Callout_SmartElevation"
+                        Style="{StaticResource Win11CardStyle}"
+                        Padding="0"
+                        Margin="0,0,0,10"
+                        ClipToBounds="True"
+                        Visibility="{Binding ShowSmartElevationNotice, Converter={StaticResource BoolToVis}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="4" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Background="{DynamicResource AccentFillColorDefaultBrush}" />
+                        <Border Grid.Column="1" Width="36" Height="36" CornerRadius="8" Margin="14,12,12,12" VerticalAlignment="Center"
+                                Background="{DynamicResource SubtleFillColorSecondaryBrush}">
+                            <ui:SymbolIcon Symbol="ShieldKeyhole20" FontSize="19" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                        </Border>
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,10,12,10">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{loc:Loc Perf.SmartUacTitle}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" />
+                                <Border Style="{StaticResource Win11BadgeStyle}" Margin="8,0,0,0">
+                                    <TextBlock Text="KERN · UAC" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="{loc:Loc Perf.SmartUacMsg}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,3,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ui:Button Grid.Column="3"
+                                   AutomationProperties.AutomationId="Btn_SmartCalloutElevate"
+                                   Content="{loc:Loc Dialog.UacRelaunchBtn}"
+                                   Icon="{ui:SymbolIcon ShieldKeyhole16}"
+                                   Command="{Binding PromptElevationDialogCommand}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,14,0" />
+                    </Grid>
+                </Border>
+
+                <TextBlock Text="{loc:Loc Perf.SectionDisks}" Style="{StaticResource Win11SectionHeaderStyle}" Margin="0,0,0,8" />
+                <ItemsControl ItemsSource="{Binding DiskHealthItems}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Win11CardStyle}" Margin="0,0,0,6">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Grid.Column="0">
+                                            <WrapPanel>
+                                                <TextBlock Text="{Binding FriendlyName}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                <Border Style="{StaticResource Win11BadgeStyle}" Margin="8,0,0,0">
+                                                    <TextBlock Text="{Binding BusTypeLabel}" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                                </Border>
+                                                <Border Style="{StaticResource Win11BadgeStyle}" Margin="6,0,0,0">
+                                                    <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                                        <Run Text="{Binding SizeGb, StringFormat={}{0:F0} GB, Mode=OneWay}" />
+                                                    </TextBlock>
+                                                </Border>
+                                            </WrapPanel>
+                                            <TextBlock FontSize="11.5" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Margin="0,2,0,0">
+                                                <Run Text="Disk " /><Run Text="{Binding DeviceIndex, Mode=OneWay}" />
+                                                <Run Text=" · Source: " /><Run Text="{Binding TelemetrySource, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <Border Grid.Column="1" Style="{StaticResource Win11BadgeStyle}" VerticalAlignment="Center" Margin="12,0,0,0">
+                                            <TextBlock Text="{Binding StatusBadge}" FontSize="12" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                        </Border>
+                                    </Grid>
+
+                                    <WrapPanel Margin="0,8,0,0">
+                                        <Border Style="{StaticResource Win11BadgeStyle}" Margin="0,0,6,4"
+                                                Visibility="{Binding TemperatureC, Converter={StaticResource NonEmptyToVis}}">
+                                            <TextBlock FontSize="11.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                                <Run Text="Temp: " /><Run Text="{Binding TemperatureC, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" /><Run Text=" °C" />
+                                            </TextBlock>
+                                        </Border>
+                                        <Border Style="{StaticResource Win11BadgeStyle}" Margin="0,0,6,4"
+                                                Visibility="{Binding RemainingLifePercent, Converter={StaticResource NonEmptyToVis}}">
+                                            <TextBlock FontSize="11.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                                <Run Text="Remaining Life: " /><Run Text="{Binding RemainingLifePercent, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" /><Run Text="%" />
+                                                <Run Text=" (Wear: " /><Run Text="{Binding WearPercent, Mode=OneWay}" /><Run Text="%)" />
+                                            </TextBlock>
+                                        </Border>
+                                        <Border Style="{StaticResource Win11BadgeStyle}" Margin="0,0,6,4"
+                                                Visibility="{Binding AvailableSparePercent, Converter={StaticResource NonEmptyToVis}}">
+                                            <TextBlock FontSize="11.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                                <Run Text="Spare: " /><Run Text="{Binding AvailableSparePercent, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" /><Run Text="%" />
+                                            </TextBlock>
+                                        </Border>
+                                        <Border Style="{StaticResource Win11BadgeStyle}" Margin="0,0,6,4"
+                                                Visibility="{Binding TotalBytesWrittenTb, Converter={StaticResource NonEmptyToVis}}">
+                                            <TextBlock FontSize="11.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                                <Run Text="TBW: " /><Run Text="{Binding TotalBytesWrittenTb, StringFormat={}{0:F2} TB, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                            </TextBlock>
+                                        </Border>
+                                        <Border Style="{StaticResource Win11BadgeStyle}" Margin="0,0,6,4"
+                                                Visibility="{Binding PowerOnHours, Converter={StaticResource NonEmptyToVis}}">
+                                            <TextBlock FontSize="11.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                                <Run Text="Power-On: " /><Run Text="{Binding PowerOnHours, Mode=OneWay}" /><Run Text=" hrs" />
+                                            </TextBlock>
+                                        </Border>
+                                        <Border Style="{StaticResource Win11BadgeStyle}" Margin="0,0,6,4"
+                                                Visibility="{Binding UnsafeShutdowns, Converter={StaticResource NonEmptyToVis}}">
+                                            <TextBlock FontSize="11.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                                <Run Text="Unsafe Shutdowns: " /><Run Text="{Binding UnsafeShutdowns, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </Border>
+                                        <Border Style="{StaticResource Win11BadgeStyle}" Margin="0,0,6,4"
+                                                Visibility="{Binding MediaErrors, Converter={StaticResource NonEmptyToVis}}">
+                                            <TextBlock FontSize="11.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                                <Run Text="Media Errors: " /><Run Text="{Binding MediaErrors, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </Border>
+                                    </WrapPanel>
+
+                                    <ui:InfoBar IsOpen="True" IsClosable="False" Severity="Warning"
+                                                Title="{loc:Loc Perf.DiskWarnTitle}"
+                                                Message="{Binding WarningReason}"
+                                                Visibility="{Binding IsWarning, Converter={StaticResource BoolToVis}}"
+                                                Margin="0,8,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Laptop Battery Health Card (automatically hidden on desktops) -->
+                <StackPanel Visibility="{Binding BatteryHealth.IsPresent, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{loc:Loc Perf.SectionBattery}" Style="{StaticResource Win11SectionHeaderStyle}" />
+                    <ui:CardControl Icon="{ui:SymbolIcon BatteryCharge20}" Margin="0,0,0,4">
+                        <ui:CardControl.Header>
+                            <StackPanel>
+                                <TextBlock Text="{loc:Loc Perf.BatteryTitle}" FontSize="14" FontWeight="Medium" />
+                                <TextBlock Text="{Binding BatteryHealth.StatusText}" FontSize="12"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,3,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </ui:CardControl.Header>
+                        <Border Style="{StaticResource Win11BadgeStyle}">
+                            <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}">
+                                <Run Text="%" /><Run Text="{Binding BatteryHealth.ChargePercent, Mode=OneWay}" />
+                            </TextBlock>
+                        </Border>
+                    </ui:CardControl>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- TAB 5: Windows 11 Architecture Alignment Matrix & 5-Metric Scientific A/B Lab -->
+        <ScrollViewer Grid.Row="2"
+                      VerticalScrollBarVisibility="Auto"
+                      Padding="0,0,12,24"
+                      Visibility="{Binding IsPerfArchTab, Converter={StaticResource BoolToVis}}">
+            <StackPanel>
+                <!-- 1. 5-Metric Scientific Benchmark & A/B Comparison Card -->
+                <Border Style="{StaticResource Win11CardStyle}" Margin="0,0,0,8">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <WrapPanel>
+                                    <TextBlock Text="{loc:Loc Arch.LabTitle}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <Border Style="{StaticResource Win11BadgeStyle}" Margin="8,0,0,0"
+                                            Visibility="{Binding HasAbComparison, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Text="{Binding AbComparison.VerdictLabel}" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                    </Border>
+                                </WrapPanel>
+                                <TextBlock Text="{loc:Loc Arch.LabDesc}" FontSize="12"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,3,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <WrapPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0">
+                                <ui:Button AutomationProperties.AutomationId="Btn_RunArchBenchmark"
+                                           AutomationProperties.Name="{Binding PrimaryBenchmarkButtonText}"
+                                           Content="{Binding PrimaryBenchmarkButtonText}"
+                                           Appearance="Primary"
+                                           Icon="{ui:SymbolIcon Beaker20}"
+                                           Command="{Binding RunArchBenchmarkCommand}"
+                                           IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}"
+                                           Margin="0,0,8,4" />
+                                <ui:Button AutomationProperties.AutomationId="Btn_ResetArchBaseline"
+                                           AutomationProperties.Name="{loc:Loc Arch.ResetBaseline}"
+                                           Content="{loc:Loc Arch.ResetBaseline}"
+                                           Icon="{ui:SymbolIcon ArrowUndo20}"
+                                           Command="{Binding ResetArchBaselineCommand}"
+                                           Visibility="{Binding HasBaselineA, Converter={StaticResource BoolToVis}}"
+                                           Margin="0,0,0,4" />
+                            </WrapPanel>
+                        </Grid>
+
+                        <!-- Benchmark Environment Metadata Strip (OS, Arch, Cores, Power, Timer Method, Sample Counts, Duration) -->
+                        <Border Style="{StaticResource Win11BadgeStyle}" Padding="10,6" Margin="0,10,0,0" HorizontalAlignment="Stretch"
+                                Visibility="{Binding BenchmarkEnvironmentSummaryText, Converter={StaticResource NonEmptyToVis}}">
+                            <TextBlock AutomationProperties.AutomationId="Txt_BenchEnvMetadata"
+                                       Text="{Binding BenchmarkEnvironmentSummaryText}"
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </Border>
+
+                        <!-- Explicit Timer Fallback Disclosure (shown whenever Thread.Sleep fallback was used) -->
+                        <Border AutomationProperties.AutomationId="Callout_TimerFallback"
+                                Style="{StaticResource Win11CardStyle}"
+                                Padding="0"
+                                Margin="0,8,0,0"
+                                ClipToBounds="True"
+                                Visibility="{Binding ShowTimerFallbackDisclosure, Converter={StaticResource BoolToVis}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Background="{DynamicResource KernSemanticCautionBrush}" />
+                                <ui:SymbolIcon Grid.Column="1" Symbol="Warning20" FontSize="17" Margin="12,10,10,10" VerticalAlignment="Top"
+                                               Foreground="{DynamicResource KernSemanticCautionBrush}" />
+                                <TextBlock Grid.Column="2" Text="{Binding TimerFallbackDisclosureText}" FontSize="12"
+                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" Margin="0,9,12,9" TextWrapping="Wrap" />
+                            </Grid>
+                        </Border>
+
+                        <!-- 5 Real Live Measured Metric Chips -->
+                        <WrapPanel Margin="0,10,0,0" Visibility="{Binding HasLatestBenchmark, Converter={StaticResource BoolToVis}}">
+                            <Border Style="{StaticResource Win11BadgeStyle}" Padding="10,5" Margin="0,0,6,6">
+                                <TextBlock FontSize="11.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                    <Run Text="{loc:Loc Arch.ChipQpcLabel}" /><Run Text=" " />
+                                    <Run Text="{Binding LatestBenchmarkResult.QpcMedianNs, StringFormat={}{0:F1} ns, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                    <Run Text=" (P95: " /><Run Text="{Binding LatestBenchmarkResult.QpcP95Ns, StringFormat={}{0:F1}, Mode=OneWay}" />
+                                    <Run Text=" · P99: " /><Run Text="{Binding LatestBenchmarkResult.QpcP99Ns, StringFormat={}{0:F1} ns, Mode=OneWay}" /><Run Text=")" />
+                                </TextBlock>
+                            </Border>
+                            <Border Style="{StaticResource Win11BadgeStyle}" Padding="10,5" Margin="0,0,6,6">
+                                <TextBlock FontSize="11.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                    <Run Text="{loc:Loc Arch.ChipTimerLabel}" /><Run Text=" " />
+                                    <Run Text="{Binding LatestBenchmarkResult.TimerJitterMedianUs, StringFormat={}{0:F1} µs, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                    <Run Text=" (P95: " /><Run Text="{Binding LatestBenchmarkResult.TimerJitterP95Us, StringFormat={}{0:F1}, Mode=OneWay}" />
+                                    <Run Text=" · P99: " /><Run Text="{Binding LatestBenchmarkResult.TimerJitterP99Us, StringFormat={}{0:F1} µs, Mode=OneWay}" /><Run Text=")" />
+                                </TextBlock>
+                            </Border>
+                            <Border Style="{StaticResource Win11BadgeStyle}" Padding="10,5" Margin="0,0,6,6">
+                                <TextBlock FontSize="11.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                    <Run Text="{loc:Loc Arch.ChipDispatchLabel}" /><Run Text=" " />
+                                    <Run Text="{Binding LatestBenchmarkResult.DispatchMedianUs, StringFormat={}{0:F1} µs, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                    <Run Text=" (P95: " /><Run Text="{Binding LatestBenchmarkResult.DispatchP95Us, StringFormat={}{0:F1}, Mode=OneWay}" />
+                                    <Run Text=" · P99: " /><Run Text="{Binding LatestBenchmarkResult.DispatchP99Us, StringFormat={}{0:F1} µs, Mode=OneWay}" /><Run Text=")" />
+                                </TextBlock>
+                            </Border>
+                            <Border Style="{StaticResource Win11BadgeStyle}" Padding="10,5" Margin="0,0,6,6">
+                                <TextBlock FontSize="11.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                    <Run Text="{loc:Loc Arch.ChipDpcLabel}" /><Run Text=" " />
+                                    <Run Text="{Binding BenchmarkDpcDisplayText, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                </TextBlock>
+                            </Border>
+                            <Border Style="{StaticResource Win11BadgeStyle}" Padding="10,5" Margin="0,0,0,6">
+                                <TextBlock FontSize="11.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                    <Run Text="{loc:Loc Arch.ChipAppCpuLabel}" /><Run Text=" " />
+                                    <Run Text="{Binding BenchmarkAppCpuDisplayText, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                </TextBlock>
+                            </Border>
+                        </WrapPanel>
+
+                        <!-- A -> B Delta Table -->
+                        <StackPanel Margin="0,8,0,0" Visibility="{Binding HasAbComparison, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{Binding AbComparison.SummaryText}" FontSize="12"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,0,0,6" />
+                            <ItemsControl ItemsSource="{Binding AbDeltaRows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,2,0,2">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="155" />
+                                                <ColumnDefinition Width="155" />
+                                                <ColumnDefinition Width="110" />
+                                                <ColumnDefinition Width="125" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding MetricLabel}" FontSize="11.5" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="{Binding BaselineText}" FontSize="11.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" Text="{Binding CandidateText}" FontSize="11.5" FontWeight="Medium" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="3" Text="{Binding DeltaText}" FontSize="11.5" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            <Border Grid.Column="4" Style="{StaticResource Win11BadgeStyle}" HorizontalAlignment="Right" Margin="6,0,0,0">
+                                                <TextBlock Text="{Binding VerdictBadge}" FontSize="10.5" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                            </Border>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- 2. GlobalTimerResolutionRequests (Win11 22H2+) Safe Control -->
+                <ui:CardControl Icon="{ui:SymbolIcon Timer20}" Margin="0,0,0,8">
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <TextBlock Text="{loc:Loc Arch.GlobalTimerTitle}" FontSize="14" FontWeight="Medium" />
+                            <TextBlock Text="{Binding GlobalTimerStatusText}" FontSize="12"
+                                       Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,2,0,0" />
+                            <TextBlock Text="{loc:Loc Arch.GlobalTimerDesc}" FontSize="11.5"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <ui:Button AutomationProperties.AutomationId="Btn_ToggleGlobalTimer"
+                               AutomationProperties.Name="{loc:Loc Arch.GlobalTimerTitle}"
+                               Content="{loc:Loc Tuning.Change}"
+                               Icon="{ui:SymbolIcon ArrowSwap20}"
+                               IsEnabled="{Binding CanToggleGlobalTimer}"
+                               Command="{Binding ToggleGlobalTimerResolutionCommand}" />
+                </ui:CardControl>
+
+                <!-- 3. Windows 11 Architecture Alignment Matrix (Explicit Fact vs OS Default vs Evidence-Based Recommendation) -->
+                <TextBlock Text="{loc:Loc Arch.MatrixSection}" Style="{StaticResource Win11SectionHeaderStyle}" />
+                <ItemsControl ItemsSource="{Binding ArchitectureAlignmentItems}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Win11CardStyle}" Padding="14,10" Margin="0,0,0,6">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <WrapPanel>
+                                            <TextBlock Text="{Binding KnobName}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <Border Style="{StaticResource Win11BadgeStyle}" Margin="8,0,0,0">
+                                                <TextBlock Text="{Binding Category}" FontSize="10.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                            </Border>
+                                            <Border Style="{StaticResource Win11BadgeStyle}" Margin="6,0,0,0">
+                                                <TextBlock Text="{Binding EvidenceBasisLabel}" FontSize="10.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                            </Border>
+                                        </WrapPanel>
+                                        <TextBlock FontSize="11.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap">
+                                            <Run Text="{loc:Loc Arch.LabelDetected}" FontWeight="SemiBold" /><Run Text=" " />
+                                            <Run Text="{Binding DetectedState, Mode=OneWay}" FontWeight="Medium" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                        </TextBlock>
+                                        <TextBlock FontSize="11.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap">
+                                            <Run Text="{loc:Loc Arch.LabelOsDefault}" FontWeight="SemiBold" /><Run Text=" " />
+                                            <Run Text="{Binding OsDefault, Mode=OneWay}" />
+                                        </TextBlock>
+                                        <TextBlock FontSize="11.5" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap">
+                                            <Run Text="{loc:Loc Arch.LabelRecommendation}" FontWeight="SemiBold" /><Run Text=" " />
+                                            <Run Text="{Binding Recommendation, Mode=OneWay}" />
+                                        </TextBlock>
+                                        <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Margin="0,3,0,0" TextWrapping="Wrap">
+                                            <Run Text="{loc:Loc Arch.LabelApplicability}" FontWeight="SemiBold" /><Run Text=" " />
+                                            <Run Text="{Binding ApplicabilityConditions, Mode=OneWay}" />
+                                            <Run Text=" · " />
+                                            <Run Text="{loc:Loc Arch.LabelTradeOffs}" FontWeight="SemiBold" /><Run Text=" " />
+                                            <Run Text="{Binding TradeOffs, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <Border Grid.Column="1" Style="{StaticResource Win11BadgeStyle}" VerticalAlignment="Top" Margin="12,0,0,0">
+                                        <TextBlock Text="{Binding VerdictLabel}" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

@@ -1,0 +1,158 @@
+<UserControl x:Class="SentinelDriver.App.Views.MissingDevicesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:loc="clr-namespace:SentinelDriver.App.Converters">
+    <Grid MaxWidth="1000" HorizontalAlignment="Left">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:CardControl Grid.Row="0" Icon="{ui:SymbolIcon DeviceEq20}" Margin="0,0,0,12">
+            <ui:CardControl.Header>
+                <StackPanel>
+                    <TextBlock Text="{loc:Loc Missing.HeaderTitle}" FontSize="14" FontWeight="Medium" />
+                    <TextBlock Text="{loc:Loc Missing.HeaderDesc}"
+                               FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </ui:CardControl.Header>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <ui:Button AutomationProperties.AutomationId="Btn_ToggleIgnoredMissing"
+                           Content="{Binding ShowIgnoredButtonText}"
+                           Icon="{ui:SymbolIcon Eye20}"
+                           Command="{Binding ToggleShowIgnoredMissingDevicesCommand}"
+                           Margin="0,0,8,0" />
+                <ui:Button Content="{loc:Loc Missing.Rescan}"
+                           Icon="{ui:SymbolIcon ArrowClockwise16}"
+                           Command="{Binding RefreshHardwareAndTuningCommand}"
+                           IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}" />
+            </StackPanel>
+        </ui:CardControl>
+
+        <ItemsControl Grid.Row="1"
+                      ItemsSource="{Binding MissingDevices}"
+                      VirtualizingPanel.IsVirtualizing="True"
+                      VirtualizingPanel.VirtualizationMode="Recycling"
+                      ScrollViewer.CanContentScroll="True">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <VirtualizingStackPanel />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.Template>
+                <ControlTemplate TargetType="ItemsControl">
+                    <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto" Padding="0,0,10,16">
+                        <ItemsPresenter />
+                    </ScrollViewer>
+                </ControlTemplate>
+            </ItemsControl.Template>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource Win11CardStyle}" Margin="0,0,0,6">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <WrapPanel>
+                                        <TextBlock Text="{Binding DeviceName}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <Border Style="{StaticResource Win11BadgeStyle}" Margin="8,0,0,0">
+                                            <TextBlock Text="{Binding ReasonLabel}" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        </Border>
+                                        <Border Style="{StaticResource Win11BadgeStyle}" Margin="6,0,0,0"
+                                                Visibility="{Binding IsIgnored, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="{loc:Loc Missing.IgnoredBadge}" FontSize="11" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                                        </Border>
+                                    </WrapPanel>
+
+                                    <TextBlock Text="{Binding ProblemDescription}" FontSize="12"
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,3,0,0" TextWrapping="Wrap" />
+
+                                    <TextBlock FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap"
+                                               Visibility="{Binding ParentDeviceName, Converter={StaticResource NonEmptyToVis}}">
+                                        <Run Text="{loc:Loc Missing.ParentHardwareLabel}" FontWeight="Medium" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                        <Run Text=" " />
+                                        <Run Text="{Binding ParentDeviceName, Mode=OneWay}" />
+                                    </TextBlock>
+
+                                    <TextBlock FontSize="11.5" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap">
+                                        <Run Text="InstanceId: " />
+                                        <Run Text="{Binding InstanceId, Mode=OneWay}" />
+                                        <Run Text=" · INF: " />
+                                        <Run Text="{Binding InfName, Mode=OneWay}" />
+                                        <Run Text=" · " />
+                                        <Run Text="{Binding DeviceClass, Mode=OneWay}" />
+                                    </TextBlock>
+
+                                    <TextBlock Text="{Binding CatalogCheckNote}" FontSize="11.5" FontWeight="Medium"
+                                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap"
+                                               Visibility="{Binding CatalogCheckNote, Converter={StaticResource NonEmptyToVis}}" />
+                                </StackPanel>
+
+                                <WrapPanel Grid.Column="1" VerticalAlignment="Top" Margin="12,0,0,0">
+                                    <!-- Catalog search / check (enabled when HWID searchable) -->
+                                    <ui:Button Content="{loc:Loc Missing.CheckCatalog}"
+                                               Icon="{ui:SymbolIcon Search16}"
+                                               Visibility="{Binding IsSearchableInCatalog, Converter={StaticResource BoolToVis}}"
+                                               Command="{Binding DataContext.SearchAndInstallMissingDeviceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                               CommandParameter="{Binding}"
+                                               Margin="0,0,6,4" />
+
+                                    <!-- Safe Restart (Code 10 / 31 / 43 / 14 / 18 / 19) -->
+                                    <ui:Button Content="{loc:Loc Missing.RestartDevice}"
+                                               Icon="{ui:SymbolIcon ArrowClockwise16}"
+                                               Visibility="{Binding CanRestartDevice, Converter={StaticResource BoolToVis}}"
+                                               Command="{Binding DataContext.RestartMissingDeviceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                               CommandParameter="{Binding}"
+                                               Margin="0,0,6,4" />
+
+                                    <!-- Guarded Backup & Disable (non-critical CPU mismatch / orphaned / HVCI block) -->
+                                    <ui:Button Content="{loc:Loc Missing.BackupAndDisable}"
+                                               Icon="{ui:SymbolIcon ShieldTask20}"
+                                               Visibility="{Binding CanBackupAndDisable, Converter={StaticResource BoolToVis}}"
+                                               Command="{Binding DataContext.BackupAndDisableMissingDeviceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                               CommandParameter="{Binding}"
+                                               Margin="0,0,6,4" />
+
+                                    <!-- Ignore / Hide (persisted) -->
+                                    <ui:Button Content="{loc:Loc Missing.IgnoreDevice}"
+                                               Icon="{ui:SymbolIcon EyeOff20}"
+                                               Visibility="{Binding IsIgnored, Converter={StaticResource InvBoolToVis}}"
+                                               Command="{Binding DataContext.IgnoreMissingDeviceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                               CommandParameter="{Binding}"
+                                               Margin="0,0,0,4" />
+
+                                    <!-- Restore ignored device -->
+                                    <ui:Button Content="{loc:Loc Missing.RestoreDevice}"
+                                               Icon="{ui:SymbolIcon ArrowUndo20}"
+                                               Visibility="{Binding IsIgnored, Converter={StaticResource BoolToVis}}"
+                                               Command="{Binding DataContext.RestoreIgnoredDeviceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                               CommandParameter="{Binding}"
+                                               Margin="0,0,0,4" />
+                                </WrapPanel>
+                            </Grid>
+
+                            <!-- Warning InfoBar for genuine issues or CPU vendor mismatches -->
+                            <ui:InfoBar IsOpen="True" IsClosable="False" Severity="Warning"
+                                        Title="{loc:Loc Missing.WarningTitle}"
+                                        Message="{Binding WarningNote}"
+                                        Visibility="{Binding WarningNote, Converter={StaticResource NonEmptyToVis}}"
+                                        Margin="0,8,0,0" />
+
+                            <!-- Calm Informational InfoBar for By-Design Empty DCH SoftwareComponents -->
+                            <ui:InfoBar IsOpen="True" IsClosable="False" Severity="Informational"
+                                        Title="{loc:Loc Missing.InfoTitle}"
+                                        Message="{Binding InfoNote}"
+                                        Visibility="{Binding InfoNote, Converter={StaticResource NonEmptyToVis}}"
+                                        Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Grid>
+</UserControl>

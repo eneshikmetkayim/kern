@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" fill="none">
+  <rect width="1280" height="640" fill="#1C1D21"/>
+  <rect x="48" y="48" width="1184" height="544" rx="16" fill="#24262B" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1.5"/>
+  <rect x="48" y="48" width="4" height="544" rx="2" fill="#13D9A5"/>
+  <g transform="translate(136, 200) scale(3.5)">
+    <rect width="64" height="64" rx="14" fill="#111318"/>
+    <polygon points="12,8 24,8 24,56 12,56" fill="#FFFFFF"/>
+    <polygon points="27,29 42,8 55,8 38,32" fill="#13D9A5"/>
+    <polygon points="36,34 55,56 41,56 27,39" fill="#D9DCE1"/>
+  </g>
+  <text x="412" y="310" fill="#FFFFFF" font-family="Segoe UI Variable Display, Segoe UI, Arial, sans-serif" font-size="112" font-weight="700" letter-spacing="14">KERN</text>
+  <text x="416" y="366" fill="#D9DCE1" font-family="Segoe UI Variable Text, Segoe UI, Arial, sans-serif" font-size="28" font-weight="400">Windows System &amp; Driver Management Utility</text>
+  <text x="416" y="416" fill="#777B83" font-family="Segoe UI Variable Text, Segoe UI, Arial, sans-serif" font-size="20" font-weight="400">Fluent 2  ·  Verified Driver Updates  ·  Backup &amp; Restore  ·  MSI &amp; Latency  ·  0% Idle CPU</text>
+</svg>

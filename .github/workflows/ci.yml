@@ -1,0 +1,43 @@
+name: Windows Build & Test CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    name: Build & Test (.NET 9 / Windows)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup .NET 9 SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore SentinelDriver.sln
+
+      - name: Build solution (Release)
+        run: dotnet build SentinelDriver.sln -c Release --no-restore
+
+      - name: Run deterministic unit tests
+        run: >-
+          dotnet test SentinelDriver.sln -c Release --no-build
+          --filter "Category!=Hardware&Category!=Interactive"
+          --logger "trx;LogFileName=test-results.trx"
+          --results-directory TestResults
+
+      - name: Upload test results artifact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-test-results
+          path: TestResults/
+          retention-days: 14
