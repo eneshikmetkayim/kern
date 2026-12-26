@@ -24,7 +24,7 @@
     <Company>KERN</Company>
     <Copyright>Copyright (c) 2026 Enes Hikmet Kayım</Copyright>
     <PackageLicenseExpression>PolyForm-Noncommercial-1.0.0</PackageLicenseExpression>
-    <Description>Native Windows 11 Fluent Design 2 desktop utility for parallel driver updates, 3rd-party OEM driver backup &amp; restore, MSI Mode &amp; Input Lag tuning, Windows 11 Architecture A/B benchmarking, and hardware health diagnostics.</Description>
+    <Description>Native Windows 10/11 Fluent Design 2 desktop utility for parallel driver updates, 3rd-party OEM driver backup &amp; restore, MSI Mode &amp; Input Lag tuning, Windows 11 Architecture A/B benchmarking, and hardware health diagnostics.</Description>
     <RepositoryUrl>https://github.com/eneshikmetkayim/kern</RepositoryUrl>
     <PackageProjectUrl>https://github.com/eneshikmetkayim/kern</PackageProjectUrl>
     <RepositoryType>git</RepositoryType>
